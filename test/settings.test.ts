@@ -1,0 +1,115 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  canonicalizeHost,
+  isHostExcluded,
+  isRelevantSettingsChange,
+  loadSettings,
+  normalizeSettings,
+  saveSettings,
+} from "../src/shared/settings.ts";
+
+describe("settings", () => {
+  it("normalizes corrupt values without coercing strings", () => {
+    expect(normalizeSettings({
+      schemaVersion: 99,
+      enabled: "false",
+      intensity: 101.6,
+      excludedHosts: ["Example.COM.", "https://example.com:8443/a", "sub.example.com", "foo..", 42],
+      writingSuggestions: "true",
+    })).toEqual({
+      schemaVersion: 2,
+      enabled: true,
+      intensity: 100,
+      excludedHosts: ["example.com", "foo.", "sub.example.com"],
+      writingSuggestions: false,
+    });
+    expect(normalizeSettings({ intensity: "80" }).intensity).toBe(50);
+    expect(normalizeSettings({ intensity: 49.6 }).intensity).toBe(50);
+    expect(normalizeSettings({ intensity: -4 }).intensity).toBe(0);
+  });
+
+  it("uses canonical exact-host exclusions", () => {
+    const value = normalizeSettings({ excludedHosts: ["Example.COM.:443"] });
+    expect(canonicalizeHost("HTTPS://EXAMPLE.COM:8443/path")).toBe("example.com");
+    expect(isHostExcluded(value, "example.com")).toBe(true);
+    expect(isHostExcluded(value, "https://example.com:123/path")).toBe(true);
+    expect(isHostExcluded(value, "www.example.com")).toBe(false);
+    expect(isHostExcluded(value, "ample.com")).toBe(false);
+  });
+
+  it("repairs storage to the exact schema and saves normalized values", async () => {
+    let stored: Record<string, unknown> = { settings: {
+      schemaVersion: 1,
+      enabled: false, intensity: 33.7, excludedHosts: ["B.example.", "a.example", "A.EXAMPLE"], extra: true,
+    } };
+    const writes: Record<string, unknown>[] = [];
+    const area = {
+      async get() { return stored; },
+      async set(value: Record<string, unknown>) { writes.push(value); stored = value; },
+    } as unknown as Pick<chrome.storage.StorageArea, "get" | "set">;
+    await expect(loadSettings(area)).resolves.toEqual({
+      schemaVersion: 2,
+      enabled: false,
+      intensity: 34,
+      excludedHosts: ["a.example", "b.example"],
+      writingSuggestions: false,
+    });
+    expect(writes).toHaveLength(1);
+    await loadSettings(area);
+    expect(writes).toHaveLength(1);
+    await saveSettings({
+      enabled: true,
+      intensity: 72.8,
+      excludedHosts: ["Z.example", "z.example"],
+      writingSuggestions: true,
+    }, area);
+    expect(stored).toEqual({ settings: {
+      schemaVersion: 2,
+      enabled: true,
+      intensity: 73,
+      excludedHosts: ["z.example"],
+      writingSuggestions: true,
+    } });
+  });
+
+  it("migrates schema 1 records without losing existing values", async () => {
+    let stored: Record<string, unknown> = { settings: {
+      schemaVersion: 1,
+      enabled: false,
+      intensity: 65,
+      excludedHosts: ["Example.com"],
+    } };
+    const area = {
+      async get() { return stored; },
+      async set(value: Record<string, unknown>) { stored = value; },
+    } as unknown as Pick<chrome.storage.StorageArea, "get" | "set">;
+
+    await expect(loadSettings(area)).resolves.toEqual({
+      schemaVersion: 2,
+      enabled: false,
+      intensity: 65,
+      excludedHosts: ["example.com"],
+      writingSuggestions: false,
+    });
+    expect(stored).toEqual({ settings: {
+      schemaVersion: 2,
+      enabled: false,
+      intensity: 65,
+      excludedHosts: ["example.com"],
+      writingSuggestions: false,
+    } });
+  });
+
+  it("ignores unrelated and equivalent storage changes", () => {
+    const value = normalizeSettings({ intensity: 75 });
+    expect(isRelevantSettingsChange({ other: { newValue: 1 } }, "local")).toBe(false);
+    expect(isRelevantSettingsChange({ settings: { oldValue: value, newValue: value } }, "sync")).toBe(false);
+    expect(isRelevantSettingsChange({ settings: { oldValue: value, newValue: { ...value, intensity: 80 } } }, "local")).toBe(true);
+    expect(isRelevantSettingsChange({ settings: { oldValue: value, newValue: { ...value, excludedHosts: ["Z.EXAMPLE."] } } }, "local")).toBe(true);
+    expect(isRelevantSettingsChange({ settings: {
+      oldValue: value,
+      newValue: { ...value, writingSuggestions: true },
+    } }, "local")).toBe(true);
+  });
+});

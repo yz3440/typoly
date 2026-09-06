@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title description">
+  <title id="title">Typoly unavailable toolbar icon</title>
+  <desc id="description">The unbadged monochrome Typoly mark for pages whose status is unavailable.</desc>
+
+  <defs>
+    <radialGradient id="compact-depth" cx="42%" cy="36%" r="76%">
+      <stop offset="0" stop-color="#444"/>
+      <stop offset=".58" stop-color="#181818"/>
+      <stop offset="1" stop-color="#080808"/>
+    </radialGradient>
+
+    <mask id="compact-silhouette" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="4" y="4" width="120" height="120">
+      <rect x="4" y="4" width="120" height="120" fill="#000"/>
+      <g fill="#fff">
+        <circle cx="64" cy="64" r="49"/>
+        <rect x="61.77" y=".5" width="4.46" height="22.27" transform="rotate(45 64 64)"/>
+        <rect x="58.99" y="-3.91" width="10.02" height="10.02" transform="rotate(45 64 64)"/>
+        <rect x="61.77" y=".5" width="4.46" height="22.27" transform="rotate(135 64 64)"/>
+        <rect x="58.99" y="-3.91" width="10.02" height="10.02" transform="rotate(135 64 64)"/>
+        <rect x="61.77" y=".5" width="4.46" height="22.27" transform="rotate(225 64 64)"/>
+        <rect x="58.99" y="-3.91" width="10.02" height="10.02" transform="rotate(225 64 64)"/>
+        <rect x="61.77" y=".5" width="4.46" height="22.27" transform="rotate(315 64 64)"/>
+        <rect x="58.99" y="-3.91" width="10.02" height="10.02" transform="rotate(315 64 64)"/>
+      </g>
+      <g fill="#000">
+        <rect x="60" y="11" width="8" height="8"/>
+        <rect x="109" y="60" width="8" height="8"/>
+        <rect x="60" y="109" width="8" height="8"/>
+        <rect x="11" y="60" width="8" height="8"/>
+      </g>
+    </mask>
+  </defs>
+
+  <g transform="translate(64 64) scale(1.2857142857) translate(-64 -64)">
+    <rect x="4" y="4" width="120" height="120" fill="url(#compact-depth)" mask="url(#compact-silhouette)"/>
+    <g transform="rotate(7 64 65)">
+      <rect x="46" y="38" width="36" height="54" fill="#fff"/>
+      <text x="50" y="83" fill="#111" font-family="Arial, Helvetica, sans-serif" font-size="48" font-weight="700">p</text>
+    </g>
+  </g>
+</svg>
