@@ -22,8 +22,16 @@ offers misspelled alternatives. Nothing changes unless you pick one. Off by
 default. Google Docs support is experimental and relies on undocumented editor
 interfaces.
 
+| ![Typoly suggesting a misspelling for a word in a Google Doc](assets/typoly-writing-suggestion.gif) | ![Alternating between Typoly's misspelling suggestions and Google Docs' spelling corrections](assets/typoly-vs-google-doc.gif) |
+| :-------------------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------------------------------------------: |
+|                                           Choosing a typo                                           |                                             Typoly and Google Docs, back and forth                                             |
+
 **Content Optimization** replaces words in the visible text of pages you read,
 in your browser only, and can restore the original at any time. On by default.
+
+| ![The New York Times homepage with Typoly misspellings](assets/typoly-nyt.png) | ![Wikipedia main page with Typoly misspellings](assets/typoly-wikipedia.png) |
+| :----------------------------------------------------------------------------: | :--------------------------------------------------------------------------: |
+|                               The New York Times                               |                                  Wikipedia                                   |
 
 Each feature has its own intensity, and site exclusions apply to both.
 
