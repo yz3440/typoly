@@ -132,6 +132,24 @@ describe("EditorOverlay command menu", () => {
     dom.window.close();
   });
 
+  it("previews a suggestion without stealing editor focus", async () => {
+    const { dom, overlay } = setup();
+    const input = dom.window.document.createElement("input");
+    dom.window.document.body.append(input);
+    input.value = "work people";
+    input.focus();
+    input.setSelectionRange(7, 7);
+    overlay.showSuggestion(ISSUE, undefined, false);
+    await Promise.resolve();
+    expect(overlay.isSuggestionOpen()).toBe(true);
+    expect(dom.window.document.activeElement).toBe(input);
+    expect(input.selectionStart).toBe(7);
+    overlay.hideSuggestion();
+    expect(dom.window.document.activeElement).toBe(input);
+    overlay.destroy();
+    dom.window.close();
+  });
+
   it("exposes complete instructions and supports command-menu keyboard behavior", async () => {
     const { dom, overlay, choose, dismiss } = setup();
     overlay.showSuggestion(ISSUE);

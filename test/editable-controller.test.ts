@@ -9,9 +9,10 @@ const CORPUS: CompactCorpus = {
   work: [2, "wrok", 1, "wrk", 1],
 };
 const SETTINGS: Settings = {
-  schemaVersion: 2,
+  schemaVersion: 3,
   enabled: true,
   intensity: 100,
+  writingIntensity: 100,
   excludedHosts: [],
   writingSuggestions: true,
 };
@@ -508,11 +509,28 @@ describe("EditableController", () => {
     expect(controller.getActiveEditor()).toBeNull();
     controller.updateSettings(SETTINGS);
     expect(controller.getActiveEditor()).toBe(input);
-    controller.updateSettings({ ...SETTINGS, intensity: 0 });
+    controller.updateSettings({ ...SETTINGS, writingIntensity: 0 });
     expect(controller.getActiveEditor()).toBeNull();
     controller.updateSettings({ ...SETTINGS, enabled: false });
     expect(controller.getActiveEditor()).toBeNull();
 
+    controller.destroy();
+    dom.window.close();
+  });
+
+  it("keeps writing suggestions independent of page intensity", () => {
+    const { dom, controller } = setup("<input value='work '>", { settings: { ...SETTINGS, intensity: 0 } });
+    const input = dom.window.document.querySelector("input") as HTMLInputElement;
+    focusAtEnd(input);
+    expect(controller.getOpportunities()).toMatchObject([{ original: "work" }]);
+    const issues = controller.getOpportunities();
+    controller.updateSettings({ ...SETTINGS, intensity: 75 });
+    expect(controller.getOpportunities()).toBe(issues);
+    controller.updateSettings({ ...SETTINGS, writingIntensity: 0 });
+    expect(controller.getActiveEditor()).toBeNull();
+    expect(controller.getOpportunities()).toHaveLength(0);
+    controller.updateSettings({ ...SETTINGS, intensity: 0 });
+    expect(controller.getOpportunities()).toMatchObject([{ original: "work" }]);
     controller.destroy();
     dom.window.close();
   });

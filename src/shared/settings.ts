@@ -3,9 +3,10 @@ import type { Settings } from "./types.ts";
 export const SETTINGS_KEY = "settings";
 
 export const DEFAULT_SETTINGS: Readonly<Settings> = Object.freeze({
-  schemaVersion: 2,
+  schemaVersion: 3,
   enabled: true,
   intensity: 50,
+  writingIntensity: 50,
   excludedHosts: Object.freeze([]) as unknown as string[],
   writingSuggestions: false,
 });
@@ -52,14 +53,21 @@ export function normalizeSettings(value: unknown): Settings {
   const intensity = typeof input.intensity === "number" && Number.isFinite(input.intensity)
     ? Math.min(100, Math.max(0, Math.round(input.intensity)))
     : DEFAULT_SETTINGS.intensity;
+  // Copy the old shared value once on migration; current settings stay independent.
+  const writingDefault = input.writingIntensity === undefined && input.schemaVersion !== 3
+    ? intensity : DEFAULT_SETTINGS.writingIntensity;
+  const writingIntensity = typeof input.writingIntensity === "number" && Number.isFinite(input.writingIntensity)
+    ? Math.min(100, Math.max(0, Math.round(input.writingIntensity)))
+    : writingDefault;
   const hosts = Array.isArray(input.excludedHosts)
     ? input.excludedHosts.map(canonicalizeHost).filter(Boolean)
     : [];
 
   return {
-    schemaVersion: 2,
+    schemaVersion: 3,
     enabled,
     intensity,
+    writingIntensity,
     excludedHosts: [...new Set(hosts)].sort(),
     writingSuggestions,
   };
@@ -70,6 +78,7 @@ export function settingsEqual(first: unknown, second: unknown): boolean {
   const b = normalizeSettings(second);
   return a.enabled === b.enabled
     && a.intensity === b.intensity
+    && a.writingIntensity === b.writingIntensity
     && a.writingSuggestions === b.writingSuggestions
     && a.excludedHosts.length === b.excludedHosts.length
     && a.excludedHosts.every((host, index) => host === b.excludedHosts[index]);
@@ -79,12 +88,13 @@ function isExactStoredShape(value: unknown, normalized: Settings): value is Sett
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   const input = value as UnknownRecord;
   const keys = Object.keys(input).sort();
-  const expected = ["enabled", "excludedHosts", "intensity", "schemaVersion", "writingSuggestions"];
+  const expected = ["enabled", "excludedHosts", "intensity", "schemaVersion", "writingIntensity", "writingSuggestions"];
   return keys.length === expected.length
     && keys.every((key, index) => key === expected[index])
     && input.schemaVersion === normalized.schemaVersion
     && input.enabled === normalized.enabled
     && input.intensity === normalized.intensity
+    && input.writingIntensity === normalized.writingIntensity
     && input.writingSuggestions === normalized.writingSuggestions
     && Array.isArray(input.excludedHosts)
     && input.excludedHosts.length === normalized.excludedHosts.length

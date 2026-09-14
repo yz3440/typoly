@@ -424,7 +424,7 @@ function statusCopy(state: PageState, settings: Settings): { label: string; deta
   if (state.status === "restored") return { label: "Restored", detail: "The page is showing its original text." };
   if (state.status === "inactive") {
     if (!settings.enabled) return { label: "Inactive", detail: "Typoly is turned off everywhere." };
-    if (settings.intensity === 0) return { label: "Inactive", detail: "Intensity is zero." };
+    if (settings.intensity === 0) return { label: "Inactive", detail: "Page replacement intensity is zero." };
     if (isHostExcluded(settings, state.hostname)) return { label: "Inactive", detail: `Typoly is turned off for ${state.hostname}.` };
     return { label: "Inactive", detail: "Typoly is not changing this page." };
   }
@@ -436,7 +436,7 @@ function contextCopy(state: PageState, settings: Settings, detail: string): stri
   if (state.status === "initializing") return state.hostname ?? "Checking this page";
   if (state.status === "inactive") {
     if (!settings.enabled) return "Off everywhere";
-    if (settings.intensity === 0) return "Intensity is 0%";
+    if (settings.intensity === 0) return "Page intensity is 0%";
     if (isHostExcluded(settings, state.hostname)) return state.hostname ? `Off on ${state.hostname}` : "Off on this site";
     return "Inactive on this page";
   }
@@ -461,6 +461,7 @@ export function PopupApp({ api: providedApi }: { api?: PopupApi }): preact.JSX.E
   const [pageResolved, setPageResolved] = useState(false);
   const [pending, setPending] = useState(false);
   const [sliderValue, setSliderValue] = useState(DEFAULT_SETTINGS.intensity);
+  const [writingSliderValue, setWritingSliderValue] = useState(DEFAULT_SETTINGS.writingIntensity);
   const tabIdRef = useRef<number | null>(null);
   const pollIndexRef = useRef(0);
   const connectionAttemptsRef = useRef(0);
@@ -488,6 +489,7 @@ export function PopupApp({ api: providedApi }: { api?: PopupApi }): preact.JSX.E
       if (live) {
         setSettings(stored);
         setSliderValue(stored.intensity);
+        setWritingSliderValue(stored.writingIntensity);
       }
     }).catch(() => undefined).finally(() => {
       if (live) setSettingsReady(true);
@@ -513,6 +515,7 @@ export function PopupApp({ api: providedApi }: { api?: PopupApi }): preact.JSX.E
         if (!live) return;
         setSettings(stored);
         setSliderValue(stored.intensity);
+        setWritingSliderValue(stored.writingIntensity);
         void refreshPage();
       }).catch(() => undefined);
     });
@@ -543,6 +546,7 @@ export function PopupApp({ api: providedApi }: { api?: PopupApi }): preact.JSX.E
       const saved = await api.saveSettings(next);
       setSettings(saved);
       setSliderValue(saved.intensity);
+      setWritingSliderValue(saved.writingIntensity);
       await refreshPage();
     } finally {
       setPending(false);
@@ -566,6 +570,7 @@ export function PopupApp({ api: providedApi }: { api?: PopupApi }): preact.JSX.E
   const siteExcluded = isHostExcluded(settings, page.hostname);
   const siteEnabled = page.supported && Boolean(page.hostname) && !siteExcluded;
   const canRun = settings.enabled && settings.intensity > 0 && !siteExcluded;
+  const writingCanRun = settings.enabled && settings.writingSuggestions && settings.writingIntensity > 0 && !siteExcluded;
   const copy = statusCopy(page, settings);
   const context = contextCopy(page, settings, copy.detail);
   const globalDisabled = !settingsReady || pending;
@@ -628,7 +633,7 @@ export function PopupApp({ api: providedApi }: { api?: PopupApi }): preact.JSX.E
             <input id="intensity" data-typoly-intensity
               {...stylex.props(styles.slider, intensityDisabled && styles.sliderDisabled)}
               type="range" min="0" max="100" step="5"
-              value={sliderValue} aria-labelledby="intensity-label" aria-describedby="intensity-description"
+              value={sliderValue} aria-labelledby="content-optimization-title intensity-label" aria-describedby="intensity-description"
               disabled={intensityDisabled}
               onInput={(event) => setSliderValue(Number(event.currentTarget.value))}
               onChange={(event) => void persist({ ...settings, intensity: Number(event.currentTarget.value) })} />
@@ -672,12 +677,12 @@ export function PopupApp({ api: providedApi }: { api?: PopupApi }): preact.JSX.E
 
     <section aria-labelledby="writing-assist-title" {...stylex.props(styles.settingsGroup, styles.spacedSettingsGroup)}>
       <h2 id="writing-assist-title" {...stylex.props(styles.sectionHeading)}>Writing Assist</h2>
-      <label {...stylex.props(styles.settingRow, styles.lastRow,
+      <label {...stylex.props(styles.settingRow,
         suggestionsDisabled ? styles.disabledRow : styles.interactiveRow)}
         for="writing-suggestions" data-testid="setting-row">
         <span id="writing-suggestions-label">Suggest Spellings</span>
         <span id="writing-suggestions-description" {...stylex.props(styles.visuallyHidden)}>
-          Offer playful typos in editable fields.
+          Suggest deliberate misspellings as you write.
         </span>
         <input id="writing-suggestions" type="checkbox" role="switch" checked={settings.writingSuggestions}
           aria-labelledby="writing-suggestions-label" aria-describedby="writing-suggestions-description"
@@ -688,6 +693,31 @@ export function PopupApp({ api: providedApi }: { api?: PopupApi }): preact.JSX.E
           {settings.writingSuggestions && <SwitchMark />}
         </span>
       </label>
+      <label {...stylex.props(styles.settingRow, styles.lastRow,
+        intensityDisabled ? styles.disabledRow : styles.interactiveRow)} for="writing-intensity" data-testid="setting-row">
+        <span id="writing-intensity-label">Intensity</span>
+        <span id="writing-intensity-description" {...stylex.props(styles.visuallyHidden)}>
+          Chance that each eligible word gets a writing suggestion.
+        </span>
+        <span {...stylex.props(styles.inlineControl)}>
+          <input id="writing-intensity" data-typoly-writing-intensity
+            {...stylex.props(styles.slider, intensityDisabled && styles.sliderDisabled)}
+            type="range" min="0" max="100" step="5"
+            value={writingSliderValue} aria-labelledby="writing-assist-title writing-intensity-label"
+            aria-describedby="writing-intensity-description" disabled={intensityDisabled}
+            onInput={(event) => setWritingSliderValue(Number(event.currentTarget.value))}
+            onChange={(event) => void persist({ ...settings, writingIntensity: Number(event.currentTarget.value) })} />
+          <output id="writing-intensity-value" for="writing-intensity" {...stylex.props(styles.intensityValue)}>
+            {writingSliderValue}%
+          </output>
+        </span>
+      </label>
+      {writingCanRun && page.writingSupport && page.writingSupport !== "available" &&
+        <p role="status" data-testid="writing-support" {...stylex.props(styles.context)}>
+          {page.writingSupport === "read-only" ? "Open this document in editing mode for suggestions."
+            : page.writingSupport === "unavailable" ? "Google Docs suggestions are unavailable. Reload the document to retry."
+              : "Click in the document to check writing suggestions."}
+        </p>}
     </section>
 
   </main>;

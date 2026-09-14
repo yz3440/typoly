@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import puppeteer from "puppeteer";
 import type { Browser, Extension, Page } from "puppeteer";
 import { expect, test } from "vitest";
+import { googleDocsMarkup } from "./helpers/google-docs.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const extensionRoot = path.join(root, "dist", "extension");
@@ -16,6 +17,13 @@ const contenteditableText = "people hello work";
 const activeActionTitle = "Typoly active — open controls";
 const inactiveActionTitle = "Typoly inactive — open controls";
 const neutralActionTitle = "Typoly unavailable on this page";
+
+declare global {
+  interface Window {
+    __docsFixture: { marker: string; reads: number; selections: number;
+      focus(offset: number): void; text(): string; paint(): void };
+  }
+}
 
 function editorMarkup(): string {
   return `<style>
@@ -319,11 +327,11 @@ test("real Chrome loads MV3 and keeps popup, tabs, frames, and mutations control
       };
     });
     expect(popupGeometry.rootWidth).toBe(288);
-    expect(popupGeometry.documentHeight).toBeLessThanOrEqual(320);
+    expect(popupGeometry.documentHeight).toBeLessThanOrEqual(356);
     expect(popupGeometry.headerBorderBottomWidth).toBe("0px");
     expect(popupGeometry.globalGroupBorderTopWidth).toBe("1px");
-    expect(popupGeometry.rowHeights).toEqual([36, 36, 36, 36]);
-    expect(popupGeometry.rowLabels).toEqual(["Everywhere", "Intensity", "This site", "Suggest Spellings"]);
+    expect(popupGeometry.rowHeights).toEqual([36, 36, 36, 36, 36]);
+    expect(popupGeometry.rowLabels).toEqual(["Everywhere", "Intensity", "This site", "Suggest Spellings", "Intensity"]);
     expect(popupGeometry.sectionHeadings).toEqual(["Content Optimization", "Writing Assist"]);
     expect(popupGeometry.buttonHeights).toEqual([26, 26]);
     expect(popupGeometry.buttonGap).toBe(6);
@@ -335,6 +343,7 @@ test("real Chrome loads MV3 and keeps popup, tabs, frames, and mutations control
       "site-enabled",
       "page-actions",
       "writing-suggestions",
+      "writing-intensity",
     ]);
     expect(popupGeometry.switchChecked).toEqual([true, true, false]);
     expect(popupGeometry.switchStates).toEqual([
@@ -356,6 +365,14 @@ test("real Chrome loads MV3 and keeps popup, tabs, frames, and mutations control
       input.dispatchEvent(new Event("change", { bubbles: true }));
     });
     await waitForChanged(first, true);
+    await opened.popup.waitForSelector("#writing-intensity:not([disabled])");
+    expect(await opened.popup.$eval("#writing-intensity", (node) => (node as HTMLInputElement).value)).toBe("50");
+    await opened.popup.$eval("#writing-intensity", (node) => {
+      const input = node as HTMLInputElement;
+      input.value = "100";
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+    });
     await opened.popup.waitForSelector("#writing-suggestions:not([disabled])");
     await opened.popup.$eval("#writing-suggestions", (node) => (node as HTMLInputElement).click());
     await opened.popup.waitForFunction(() =>
@@ -471,6 +488,8 @@ test("real Chrome loads MV3 and keeps popup, tabs, frames, and mutations control
         cardColor: cardStyle.color,
         cardFontSize: cardStyle.fontSize,
         cardWidth: cardStyle.width,
+        labelsFit: [...card.querySelectorAll<HTMLElement>("h2, [data-typoly-candidate]")]
+          .every((label) => label.scrollWidth <= label.clientWidth),
         cardRect: {
           left: card.getBoundingClientRect().left,
           top: card.getBoundingClientRect().top,
@@ -494,11 +513,13 @@ test("real Chrome loads MV3 and keeps popup, tabs, frames, and mutations control
       cardBackground: "rgb(255, 255, 255)",
       cardColor: "rgb(17, 17, 17)",
       cardFontSize: "13px",
-      cardWidth: "208px",
+      labelsFit: true,
       candidateBackground: "rgb(255, 255, 255)",
       candidateColor: "rgb(17, 17, 17)",
       focusedOutlineWidth: "2px",
     });
+    expect(Number.parseFloat(suggestionCard.cardWidth)).toBeGreaterThan(0);
+    expect(Number.parseFloat(suggestionCard.cardWidth)).toBeLessThan(208);
     expect(suggestionCard.cardRect.height).toBeLessThanOrEqual(140);
     expect(suggestionCard.cardRect.left).toBeGreaterThanOrEqual(8);
     expect(suggestionCard.cardRect.top).toBeGreaterThanOrEqual(8);
@@ -869,4 +890,107 @@ test("real Chrome loads MV3 and keeps popup, tabs, frames, and mutations control
     await browser?.close();
     await new Promise<void>((resolve, reject) => fixture.server.close((error) => error ? reject(error) : resolve()));
   }
+});
+
+test("Google Docs bridge loads early and preserves native editing, formatting, and undo in Chrome", { timeout: 60_000 }, async () => {
+  const browser = await puppeteer.launch({ enableExtensions: [extensionRoot], headless: true });
+  try {
+    const extension = await waitForExtension(browser);
+    const page = await browser.newPage();
+    page.setDefaultTimeout(5000);
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(String(error)));
+    await page.setRequestInterception(true);
+    page.on("request", (request) => {
+      if (request.url() === "https://docs.google.com/document/d/typoly-fixture/edit") {
+        void request.respond({ status: 200, contentType: "text/html", body: googleDocsMarkup() });
+      } else if (request.url().startsWith("chrome-extension:") || request.url().startsWith("data:")) {
+        void request.continue();
+      } else void request.abort();
+    });
+    await page.goto("https://docs.google.com/document/d/typoly-fixture/edit", { waitUntil: "load" });
+    expect(await page.evaluate(() => window.__docsFixture.marker)).toBe("hokifickgkhplphjiodbggjmoafhignh");
+    expect(await page.evaluate(() => window.__docsFixture.reads)).toBe(0);
+    let opened = await openPopup(browser, extension, page);
+    await opened.popup.evaluate(async () => {
+      await chrome.storage.local.set({ settings: { schemaVersion: 3, enabled: true, intensity: 0, writingIntensity: 100,
+        excludedHosts: [], writingSuggestions: true } });
+    });
+    await opened.popup.close();
+    await page.bringToFront();
+    await page.evaluate(() => window.__docsFixture.focus(window.__docsFixture.text().length));
+    const waitForDocsIssues = () => page.waitForFunction(() =>
+      !!document.querySelector("[data-typoly-editor-overlay]")?.shadowRoot?.querySelector("[data-typoly-issue-id]"),
+    { timeout: 10_000 });
+    await waitForDocsIssues();
+    expect(await page.evaluate(() => window.__docsFixture.text())).toBe("work people hello");
+    expect(await page.evaluate(() => window.__docsFixture.selections)).toBe(1);
+    const firstUnderline = await page.evaluate(() => {
+      const mark = document.querySelector("[data-typoly-editor-overlay]")?.shadowRoot?.querySelector("[data-typoly-issue-id]");
+      const rect = mark?.getBoundingClientRect();
+      if (!rect) throw new Error("Missing underline");
+      return { x: rect.left + rect.width / 2, y: rect.top + 1 };
+    });
+    await page.mouse.move(firstUnderline.x, firstUnderline.y - 10);
+    await page.waitForFunction(() => !!document.querySelector("[data-typoly-editor-overlay]")?.shadowRoot?.querySelector("[data-typoly-candidate]"));
+    expect(await page.evaluate(() => document.activeElement?.tagName)).toBe("IFRAME");
+    expect(await page.evaluate(() => window.__docsFixture.selections)).toBe(1);
+    const option = await page.evaluate(() => {
+      const button = document.querySelector("[data-typoly-editor-overlay]")?.shadowRoot?.querySelector<HTMLButtonElement>("[data-typoly-candidate]");
+      if (!button) throw new Error("Missing candidate");
+      const candidate = button.dataset.typolyCandidate ?? button.textContent ?? "";
+      const bounds = button.getBoundingClientRect();
+      return { candidate, x: bounds.left + bounds.width / 2, y: bounds.top + bounds.height / 2 };
+    });
+    await page.mouse.move(option.x, option.y);
+    await page.mouse.click(option.x, option.y);
+    const chosen = option.candidate;
+    await page.waitForFunction(() => window.__docsFixture.text() !== "work people hello");
+    const changed = await page.evaluate(() => window.__docsFixture.text());
+    expect(changed).toBe(`${chosen} people hello`);
+    expect(await page.evaluate(() => document.querySelector<HTMLIFrameElement>("iframe")?.contentDocument?.querySelector("b")?.textContent)).toBe(chosen);
+    // These are actual browser undo/redo operations against the editing iframe.
+    expect(await page.evaluate(() => document.querySelector<HTMLIFrameElement>("iframe")?.contentDocument?.execCommand("undo"))).toBe(true);
+    await page.waitForFunction(() => window.__docsFixture.text() === "work people hello");
+    expect(await page.evaluate(() => document.querySelector<HTMLIFrameElement>("iframe")?.contentDocument?.execCommand("redo"))).toBe(true);
+    await page.waitForFunction((expected) => window.__docsFixture.text() === expected, {}, changed);
+
+    // Newly typed words are analyzed through the iframe and annotations update.
+    await page.evaluate(() => window.__docsFixture.focus(window.__docsFixture.text().length));
+    await page.keyboard.type(" work ");
+    expect(await page.evaluate(() => window.__docsFixture.text().replace(/\u00a0/gu, " "))).toBe(`${changed} work `);
+    await waitForDocsIssues();
+    const readsBeforeSelection = await page.evaluate(() => {
+      window.__docsFixture.focus(window.__docsFixture.text().length - 3);
+      return window.__docsFixture.reads;
+    });
+    // Let the selection snapshot reach the content controller before Alt+Enter.
+    for (const realm of page.extensionRealms()) {
+      if ((await realm.extension())?.id === extension.id) {
+        await realm.evaluate(async () => {
+          const runtime = await globalThis.Typoly?.runtimePromise;
+          if (!runtime?.googleDocsController) throw new Error("Missing Docs controller");
+        });
+      }
+    }
+    await page.waitForFunction((reads) => window.__docsFixture.reads > reads + 1, {}, readsBeforeSelection);
+    await page.keyboard.down("Alt"); await page.keyboard.press("Enter"); await page.keyboard.up("Alt");
+    await page.waitForFunction(() => !!document.querySelector("[data-typoly-editor-overlay]")?.shadowRoot?.querySelector("[data-typoly-suggestion-card]"));
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(() => !document.querySelector("[data-typoly-editor-overlay]")?.shadowRoot?.querySelector("[data-typoly-suggestion-card]"));
+    await page.click("#outside");
+    await page.waitForFunction(() => !document.querySelector("[data-typoly-editor-overlay]"));
+    const pausedReads = await page.evaluate(() => window.__docsFixture.reads);
+    opened = await openPopup(browser, extension, page);
+    await opened.popup.evaluate(async () => {
+      await chrome.storage.local.set({ settings: { schemaVersion: 3, enabled: true, intensity: 0, writingIntensity: 100,
+        excludedHosts: [], writingSuggestions: false } });
+    });
+    await opened.popup.close();
+    await page.bringToFront();
+    await page.evaluate(() => window.__docsFixture.focus(0));
+    expect(await page.evaluate(() => window.__docsFixture.reads)).toBe(pausedReads);
+    expect(await overlayIssueCount(page)).toBe(0);
+    expect(errors).toEqual([]);
+  } finally { await browser.close(); }
 });

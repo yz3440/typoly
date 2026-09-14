@@ -6,14 +6,14 @@ import { fileURLToPath } from "node:url";
 
 import { manifest } from "../src/manifest.ts";
 
-type BuildTarget = "background" | "content" | "popup";
+type BuildTarget = "background" | "content" | "popup" | "google-docs";
 
 const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const extensionRoot = path.join(repositoryRoot, "dist", "extension");
 const targetScript = fileURLToPath(new URL("./build-target.ts", import.meta.url));
 const sourceRoot = path.join(repositoryRoot, "src");
 const watch = process.argv.includes("--watch");
-const targets: BuildTarget[] = ["popup", "content", "background"];
+const targets: BuildTarget[] = ["popup", "content", "background", "google-docs"];
 const activeChildren = new Set<ReturnType<typeof spawn>>();
 
 await rm(extensionRoot, { recursive: true, force: true });

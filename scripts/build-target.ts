@@ -13,7 +13,7 @@ const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url))
 const extensionRoot = path.join(repositoryRoot, "dist", "extension");
 const target = process.argv[2];
 
-if (target !== "background" && target !== "content" && target !== "popup") {
+if (target !== "background" && target !== "content" && target !== "popup" && target !== "google-docs") {
   throw new Error(`Unknown build target: ${target ?? "missing"}`);
 }
 
@@ -124,7 +124,7 @@ try {
       build: {
         outDir: stagingRoot,
         emptyOutDir: true,
-        target: "chrome95",
+        target: "chrome111",
         sourcemap: false,
         minify: true,
         modulePreload: false,
@@ -147,7 +147,7 @@ try {
       build: {
         outDir: stagingRoot,
         emptyOutDir: true,
-        target: "chrome95",
+        target: "chrome111",
         sourcemap: false,
         minify: true,
         cssCodeSplit: false,
@@ -167,25 +167,27 @@ try {
     await publish(["assets/editor.css", "content.js"]);
     await writeFile(path.join(extensionRoot, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
   } else {
+    const filename = target === "google-docs" ? "google-docs-main.js" : "background.js";
     await build({
       publicDir: false,
       build: {
         outDir: stagingRoot,
         emptyOutDir: true,
-        target: "chrome95",
+        target: "chrome111",
         sourcemap: false,
         minify: true,
         lib: {
-          entry: path.join(repositoryRoot, "src", "background", "index.ts"),
-          name: "TypolyBackground",
+          entry: target === "google-docs" ? path.join(repositoryRoot, "src", "content", "google-docs-main.ts")
+            : path.join(repositoryRoot, "src", "background", "index.ts"),
+          name: target === "google-docs" ? "TypolyDocs" : "TypolyBackground",
           formats: ["iife"],
-          fileName: () => "background.js",
+          fileName: () => filename,
         },
       },
       logLevel: "warn",
     });
-    await assertExactStaging(["background.js"]);
-    await publish(["background.js"]);
+    await assertExactStaging([filename]);
+    await publish([filename]);
   }
 } finally {
   await rm(stagingRoot, { recursive: true, force: true });

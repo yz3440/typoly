@@ -14,9 +14,10 @@ import {
 import type { PageState, Settings } from "../src/shared/types.ts";
 
 const SETTINGS: Settings = {
-  schemaVersion: 2,
+  schemaVersion: 3,
   enabled: true,
   intensity: 50,
+  writingIntensity: 50,
   excludedHosts: [],
   writingSuggestions: false,
 };
@@ -94,7 +95,7 @@ describe("popup", () => {
     expect(screen.getByText("Checking this page")).toBeTruthy();
     expect(screen.queryByText("Local only · nothing sent or saved")).toBeNull();
     expect(screen.getByTestId("popup-root").getAttribute("aria-busy")).toBe("true");
-    expect(screen.getAllByTestId("setting-row")).toHaveLength(4);
+    expect(screen.getAllByTestId("setting-row")).toHaveLength(5);
     const suggestions = screen.getByRole("switch", { name: "Suggest Spellings" }) as HTMLInputElement;
     expect(suggestions.checked).toBe(false);
     expect(suggestions.disabled).toBe(true);
@@ -113,7 +114,7 @@ describe("popup", () => {
     await waitFor(() => expect(screen.getByText("Inactive")).toBeTruthy());
     expect((screen.getByRole("switch", { name: "Everywhere" }) as HTMLInputElement).checked).toBe(false);
     expect((screen.getByRole("switch", { name: "Suggest Spellings" }) as HTMLInputElement).checked).toBe(false);
-    expect((screen.getByRole("slider") as HTMLInputElement).value).toBe("75");
+    expect((screen.getByRole("slider", { name: "Content Optimization Intensity" }) as HTMLInputElement).value).toBe("75");
     expect(screen.getByText("Off everywhere")).toBeTruthy();
     expect(screen.getByText("Inactive").closest("[data-visual-state]")?.getAttribute("data-visual-state"))
       .toBe("inactive");
@@ -141,7 +142,7 @@ describe("popup", () => {
     await waitFor(() => expect(globalSwitch.disabled).toBe(false));
     expect(globalSwitch.checked).toBe(false);
     expect((screen.getByRole("switch", { name: "Suggest Spellings" }) as HTMLInputElement).disabled).toBe(false);
-    expect((screen.getByRole("slider") as HTMLInputElement).value).toBe("75");
+    expect((screen.getByRole("slider", { name: "Content Optimization Intensity" }) as HTMLInputElement).value).toBe("75");
     expect(screen.getByText("Initializing")).toBeTruthy();
   });
 
@@ -166,12 +167,13 @@ describe("popup", () => {
 
     await waitFor(() => expect(screen.getByText("Active")).toBeTruthy());
     const rows = screen.getAllByTestId("setting-row");
-    expect(rows).toHaveLength(4);
+    expect(rows).toHaveLength(5);
     expect(rows.map((row) => row.textContent?.trim())).toEqual([
       "EverywhereTransform eligible page text.",
       "IntensityChance that each eligible word changes.50%",
       "This siteToggle Typoly for example.com.",
-      "Suggest SpellingsOffer playful typos in editable fields.",
+      "Suggest SpellingsSuggest deliberate misspellings as you write.",
+      "IntensityChance that each eligible word gets a writing suggestion.50%",
     ]);
     const siteRow = screen.getByRole("switch", { name: "This site" }).closest("[data-testid=setting-row]");
     const writingRow = screen.getByRole("switch", { name: "Suggest Spellings" }).closest("[data-testid=setting-row]");
@@ -219,7 +221,8 @@ describe("popup", () => {
 
     expect(screen.getByTestId("popup-root").getAttribute("aria-busy")).toBe("true");
     expect(suggestions.disabled).toBe(true);
-    expect((screen.getByRole("slider") as HTMLInputElement).disabled).toBe(true);
+    expect((screen.getByRole("slider", { name: "Content Optimization Intensity" }) as HTMLInputElement).disabled).toBe(true);
+    expect((screen.getByRole("slider", { name: "Writing Assist Intensity" }) as HTMLInputElement).disabled).toBe(true);
 
     saving.resolve({ ...SETTINGS, writingSuggestions: true });
     await waitFor(() => expect(screen.getByTestId("popup-root").getAttribute("aria-busy")).toBe("false"));
@@ -249,7 +252,7 @@ describe("popup", () => {
     }));
     expect((screen.getByRole("switch", { name: "Everywhere" }) as HTMLInputElement).checked).toBe(true);
     expect((screen.getByRole("switch", { name: "This site" }) as HTMLInputElement).checked).toBe(true);
-    expect((screen.getByRole("slider") as HTMLInputElement).value).toBe("75");
+    expect((screen.getByRole("slider", { name: "Content Optimization Intensity" }) as HTMLInputElement).value).toBe("75");
   });
 
   it("renders the persisted writing-suggestions state when reopened", async () => {
@@ -260,6 +263,37 @@ describe("popup", () => {
     await waitFor(() => expect(
       (screen.getByRole("switch", { name: "Suggest Spellings" }) as HTMLInputElement).checked,
     ).toBe(true));
+  });
+
+  it("saves each intensity independently and restores both when reopened", async () => {
+    const api = makeApi();
+    const popup = render(<PopupApp api={api} />);
+    const pageSlider = screen.getByRole("slider", { name: "Content Optimization Intensity" }) as HTMLInputElement;
+    const writingSlider = screen.getByRole("slider", { name: "Writing Assist Intensity" }) as HTMLInputElement;
+    await waitFor(() => expect(writingSlider.disabled).toBe(false));
+    fireEvent.input(writingSlider, { target: { value: "100" } });
+    fireEvent.change(writingSlider, { target: { value: "100" } });
+    await waitFor(() => expect(api.saveSettings).toHaveBeenLastCalledWith({ ...SETTINGS, writingIntensity: 100 }));
+    await waitFor(() => expect(pageSlider.disabled).toBe(false));
+    expect(pageSlider.value).toBe("50");
+    fireEvent.input(pageSlider, { target: { value: "0" } });
+    fireEvent.change(pageSlider, { target: { value: "0" } });
+    await waitFor(() => expect(api.saveSettings).toHaveBeenLastCalledWith({ ...SETTINGS, intensity: 0, writingIntensity: 100 }));
+    expect(writingSlider.value).toBe("100");
+    await waitFor(() => expect(pageSlider.disabled).toBe(false));
+    popup.unmount();
+    render(<PopupApp api={api} />);
+    await waitFor(() => expect((screen.getByRole("slider", { name: "Content Optimization Intensity" }) as HTMLInputElement).value).toBe("0"));
+    expect((screen.getByRole("slider", { name: "Writing Assist Intensity" }) as HTMLInputElement).value).toBe("100");
+  });
+
+  it("shows Docs support status with page replacements at zero", async () => {
+    render(<PopupApp api={makeApi({
+      loadSettings: async () => ({ ...SETTINGS, intensity: 0, writingIntensity: 100, writingSuggestions: true }),
+      sendPageMessage: async () => ({ ...ACTIVE, status: "inactive", writingSupport: "read-only" }),
+    })} />);
+    expect(await screen.findByTestId("writing-support")).toHaveProperty("textContent", "Open this document in editing mode for suggestions.");
+    expect(screen.getByText("Page intensity is 0%")).toBeTruthy();
   });
 
   it("restores, reapplies, and persists settings", async () => {
@@ -275,7 +309,7 @@ describe("popup", () => {
     await waitFor(() => expect(screen.getByText("Active")).toBeTruthy());
     expect(screen.getByText("Active").closest("[data-visual-state]")?.getAttribute("data-visual-state"))
       .toBe("active");
-    const slider = screen.getByRole("slider") as HTMLInputElement;
+    const slider = screen.getByRole("slider", { name: "Content Optimization Intensity" }) as HTMLInputElement;
     fireEvent.input(slider, { target: { value: "65" } });
     fireEvent.change(slider, { target: { value: "65" } });
     await waitFor(() => expect(api.saveSettings).toHaveBeenCalledWith(expect.objectContaining({ intensity: 65 })));
@@ -288,7 +322,7 @@ describe("popup", () => {
     expect((screen.getByRole("switch", { name: "Everywhere" }) as HTMLInputElement).disabled).toBe(false);
     expect((screen.getByRole("switch", { name: "This site" }) as HTMLInputElement).disabled).toBe(true);
     expect((screen.getByRole("switch", { name: "Suggest Spellings" }) as HTMLInputElement).disabled).toBe(false);
-    expect((screen.getByRole("slider") as HTMLInputElement).disabled).toBe(false);
+    expect((screen.getByRole("slider", { name: "Content Optimization Intensity" }) as HTMLInputElement).disabled).toBe(false);
     expect(screen.getByText("Unsupported").closest("[data-visual-state]")?.getAttribute("data-visual-state"))
       .toBe("neutral");
   });

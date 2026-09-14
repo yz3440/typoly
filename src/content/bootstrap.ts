@@ -21,6 +21,8 @@ import { DomController } from "./dom-controller.ts";
 import type { DomControllerOptions } from "./dom-controller.ts";
 import { EditableController } from "./editable-controller.ts";
 import type { EditableControllerOptions } from "./editable-controller.ts";
+import { GoogleDocsController } from "./google-docs-controller.ts";
+import { isGoogleDocs } from "./google-docs-protocol.ts";
 
 interface ChromeApi {
   runtime?: Pick<typeof chrome.runtime, "onMessage">
@@ -48,6 +50,7 @@ export interface BootstrapOptions {
 export interface ContentRuntime {
   controller: DomController | null;
   editableController: EditableController | null;
+  googleDocsController: GoogleDocsController | null;
   getPageState(): PageState;
   destroy(): void;
 }
@@ -86,6 +89,7 @@ export function bootstrap(options: BootstrapOptions = {}): Promise<ContentRuntim
   const support = detectPageSupport(windowObject, documentObject);
   let controller: DomController | null = null;
   let editableController: EditableController | null = null;
+  let googleDocsController: GoogleDocsController | null = null;
   let destroyed = false;
   let settingsResolved = false;
   let pendingPageAction: "restore" | "reapply" | null = null;
@@ -95,7 +99,8 @@ export function bootstrap(options: BootstrapOptions = {}): Promise<ContentRuntim
   const controllerReady = new Promise<DomController | null>((resolve) => { resolveReady = resolve; });
 
   const currentState = (): PageState => {
-    if (controller) return controller.getPageState();
+    if (controller) return { ...controller.getPageState(),
+      ...(googleDocsController ? { writingSupport: googleDocsController.getStatus() } : {}) };
     if (support.supported && pendingPageAction === "restore") {
       return {
         ...support,
@@ -121,7 +126,7 @@ export function bootstrap(options: BootstrapOptions = {}): Promise<ContentRuntim
     const report: ActionStateReport = { type: messages.REPORT_ACTION_STATE, state };
     try {
       runtime.sendMessage(report, () => {
-        // Consume callback-only Chrome 95 errors when the worker is restarting.
+        // Consume callback-only messaging errors when the worker is restarting.
         void runtime.lastError?.message;
       });
     } catch {
@@ -129,12 +134,13 @@ export function bootstrap(options: BootstrapOptions = {}): Promise<ContentRuntim
     }
   };
   const ensureCorpus = (): void => {
-    if ((!controller?.needsCorpus() && !editableController?.needsCorpus()) || destroyed) return;
+    if ((!controller?.needsCorpus() && !editableController?.needsCorpus() && !googleDocsController?.needsCorpus()) || destroyed) return;
     corpusPromise ??= (options.corpusLoader ?? loadPackagedCorpus)();
     void corpusPromise.then((corpus) => {
       if (!destroyed) {
         controller?.setCorpus(corpus);
         editableController?.setCorpus(corpus);
+        googleDocsController?.setCorpus(corpus);
         reportActionState();
       }
     }, () => {
@@ -175,6 +181,7 @@ export function bootstrap(options: BootstrapOptions = {}): Promise<ContentRuntim
       if (!destroyed) {
         readyController?.updateSettings(next);
         editableController?.updateSettings(next);
+        googleDocsController?.updateSettings(next);
         ensureCorpus();
         reportActionState();
       }
@@ -218,8 +225,16 @@ export function bootstrap(options: BootstrapOptions = {}): Promise<ContentRuntim
           onNeedsCorpus: ensureCorpus,
           ...(options.MutationObserver ? { MutationObserver: options.MutationObserver } : {}),
         });
+        if (isGoogleDocs(documentObject)) {
+          googleDocsController = new GoogleDocsController({
+            document: documentObject, window: windowObject, settings: initialSettings,
+            corpus: options.corpus ?? null, onNeedsCorpus: ensureCorpus,
+            ...(options.editable?.stylesheetUrl === undefined ? {} : { stylesheetUrl: options.editable.stylesheetUrl }),
+          });
+        }
         controller.start();
         editableController.start();
+        googleDocsController?.start();
         if (pendingPageAction === "restore") controller.restore();
         else if (pendingPageAction === "reapply") controller.reapply();
         pendingPageAction = null;
@@ -232,12 +247,14 @@ export function bootstrap(options: BootstrapOptions = {}): Promise<ContentRuntim
     return {
       get controller() { return controller; },
       get editableController() { return editableController; },
+      get googleDocsController() { return googleDocsController; },
       getPageState: currentState,
       destroy(): void {
         if (destroyed) return;
         destroyed = true;
         controller?.destroy();
         editableController?.destroy();
+        googleDocsController?.destroy();
         chromeApi.runtime?.onMessage.removeListener(messageListener);
         chromeApi.storage?.onChanged.removeListener(storageListener);
         windowObject.removeEventListener("pageshow", pageshowListener);

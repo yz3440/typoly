@@ -1,7 +1,8 @@
 export interface Settings {
-  schemaVersion: 2;
+  schemaVersion: 3;
   enabled: boolean;
   intensity: number;
+  writingIntensity: number;
   excludedHosts: string[];
   writingSuggestions: boolean;
 }
@@ -14,6 +15,7 @@ export type PageStatus =
   | "unsupported";
 
 export interface PageState {
+  writingSupport?: "initializing" | "available" | "unavailable" | "read-only";
   supported: boolean;
   hostname: string | null;
   status: PageStatus;

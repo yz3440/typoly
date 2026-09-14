@@ -3,10 +3,10 @@
   "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "Development tooling for the Typoly Chrome extension",
+  "description": "Spell check for people who prefer typos. A Chrome extension for deliberate misspellings in your writing and on webpages.",
   "license": "MIT",
   "browserslist": [
-    "Chrome >= 95"
+    "Chrome >= 111"
   ],
   "allowScripts": {
     "fsevents@2.3.3": true,

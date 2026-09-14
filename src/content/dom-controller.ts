@@ -1,6 +1,7 @@
 import { transformText } from "../core/transformer.ts";
 import { canonicalizeHost, isHostExcluded, normalizeSettings, settingsEqual } from "../shared/settings.ts";
 import type { CompactCorpus, CorpusIndex, LegacyCorpus, PageState, Settings } from "../shared/types.ts";
+import { DOCS_EDITOR_SELECTOR, isGoogleDocs } from "./google-docs-protocol.ts";
 
 const TEXT_NODE = 3;
 const ELEMENT_NODE = 1;
@@ -433,6 +434,7 @@ export class DomController {
   }
 
   private isExcludedElement(element: HTMLElement): boolean {
+    if (isGoogleDocs(this.document) && element.matches(`${DOCS_EDITOR_SELECTOR}, .kix-appview-editor-container, #docs-editor`)) return true;
     const tagName = element.localName?.toLowerCase() ?? "";
     if (BLOCKED_TAGS.has(tagName) || element.hidden || element.hasAttribute("inert")) return true;
     if (element.getAttribute("aria-hidden")?.trim().toLowerCase() === "true") return true;

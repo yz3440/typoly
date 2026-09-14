@@ -345,7 +345,7 @@ assert.equal(packageJson.version, manifest.version);
 assert.equal(packageJson.license, "MIT");
 assert.deepEqual(await readFile(path.join(extensionRoot, "LICENSE")),
   await readFile(path.join(repositoryRoot, "LICENSE")), "Packaged license must match the repository license byte-for-byte");
-assert.equal(manifest.minimum_chrome_version, "95");
+assert.equal(manifest.minimum_chrome_version, "111");
 assert.deepEqual(manifest.permissions, ["storage"]);
 assert.deepEqual(manifest.content_security_policy, { extension_pages: "script-src 'self'; object-src 'self'" });
 for (const forbidden of ["host_permissions", "optional_permissions", "update_url", "key"]) {
@@ -354,11 +354,13 @@ for (const forbidden of ["host_permissions", "optional_permissions", "update_url
 assert.deepEqual(manifest.background, { service_worker: "background.js" });
 
 const contentScripts = manifest.content_scripts as Array<Record<string, unknown>>;
-assert.equal(contentScripts.length, 1);
-assert.deepEqual(contentScripts[0]?.matches, ["http://*/*", "https://*/*"]);
-assert.deepEqual(contentScripts[0]?.js, ["content.js"]);
-assert.equal(contentScripts[0]?.run_at, "document_idle");
-assert.equal("all_frames" in (contentScripts[0] ?? {}), false);
+assert.equal(contentScripts.length, 2);
+assert.deepEqual(contentScripts[0], {
+  matches: ["https://docs.google.com/document/*"], js: ["google-docs-main.js"], run_at: "document_start", world: "MAIN",
+});
+assert.deepEqual(contentScripts[1], {
+  matches: ["http://*/*", "https://*/*"], js: ["content.js"], run_at: "document_idle",
+});
 assert.deepEqual(manifest.web_accessible_resources, [{
   resources: ["assets/corpus.json.gz", "assets/editor.css"],
   matches: ["http://*/*", "https://*/*"],
@@ -405,6 +407,7 @@ assert.deepEqual(extensionFiles, [
   "assets/popup.js",
   "background.js",
   "content.js",
+  "google-docs-main.js",
   "icon-128.png",
   "icon-16.png",
   "icon-32.png",
@@ -464,6 +467,14 @@ const popupCss = await readFile(path.join(extensionRoot, "assets", "popup.css"),
 const backgroundSource = await readFile(path.join(extensionRoot, "background.js"), "utf8");
 const popupSource = await readFile(path.join(extensionRoot, "assets", "popup.js"), "utf8");
 const contentSource = await readFile(path.join(extensionRoot, "content.js"), "utf8");
+const docsSource = await readFile(path.join(extensionRoot, "google-docs-main.js"), "utf8");
+assert.equal(moduleDeclarationPattern.test(docsSource), false, "Docs bridge must remain a classic IIFE");
+assert.equal(networkApiPattern.test(docsSource), false, "Docs bridge must not use network APIs");
+assert.equal(dynamicModulePattern.test(docsSource), false, "Docs bridge must not load code dynamically");
+assert.equal(runtimeStylePattern.test(docsSource), false, "Docs bridge must not inject stylesheets");
+assert.equal(/\b(?:chrome|fetch)\b/u.test(docsSource), false, "Docs bridge must not access extension APIs or fetch");
+assert.deepEqual(literalElementNames(docsSource), [], "Docs bridge must not create page elements");
+assert((await stat(path.join(extensionRoot, "google-docs-main.js"))).size <= 15 * 1024, "Docs bridge exceeds 15 KiB");
 assert(editorCss.trim().length > 0, "Editor stylesheet must not be empty");
 assert(popupCss.trim().length > 0, "Popup stylesheet must not be empty");
 for (const color of Object.values(STATUS_COLORS)) {
@@ -487,7 +498,7 @@ for (const [name, css, source] of [
     `${name} stylesheet contains StyleX selectors not referenced by its JavaScript`);
 }
 assert.equal(/@layer\b/u.test(`${editorCss}\n${popupCss}`), false,
-  "CSS layers require Chrome 99 and must not target Chrome 95");
+  "Keep compiled styles independent of CSS cascade layers");
 assert.equal(/virtual:stylex/u.test(`${editorCss}\n${popupCss}\n${popupSource}\n${contentSource}\n${backgroundSource}`), false,
   "StyleX development modules must not ship in the extension");
 assert.equal(runtimeStylePattern.test(`${popupSource}\n${contentSource}\n${backgroundSource}`), false,
@@ -549,7 +560,7 @@ assert.equal((backgroundSource.match(/\bgetURL\b/gu) ?? []).length, 0,
   "Background service worker must not resolve or load packaged resources dynamically");
 assert.equal(packageJson.private, true);
 assert.equal("dependencies" in packageJson, false, "Extension libraries must be bundled from devDependencies");
-assert.deepEqual(packageJson.browserslist, ["Chrome >= 95"]);
+assert.deepEqual(packageJson.browserslist, ["Chrome >= 111"]);
 assert.deepEqual(packageJson.allowScripts, {
   "fsevents@2.3.3": true,
   "puppeteer@25.9.0": true,

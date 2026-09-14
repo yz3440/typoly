@@ -18,9 +18,10 @@ describe("settings", () => {
       excludedHosts: ["Example.COM.", "https://example.com:8443/a", "sub.example.com", "foo..", 42],
       writingSuggestions: "true",
     })).toEqual({
-      schemaVersion: 2,
+      schemaVersion: 3,
       enabled: true,
       intensity: 100,
+      writingIntensity: 100,
       excludedHosts: ["example.com", "foo.", "sub.example.com"],
       writingSuggestions: false,
     });
@@ -38,6 +39,35 @@ describe("settings", () => {
     expect(isHostExcluded(value, "ample.com")).toBe(false);
   });
 
+  it("normalizes the two intensities independently", () => {
+    expect(normalizeSettings({ intensity: 0, writingIntensity: 101.6 })).toMatchObject({ intensity: 0, writingIntensity: 100 });
+    expect(normalizeSettings({ intensity: 100, writingIntensity: -4 })).toMatchObject({ intensity: 100, writingIntensity: 0 });
+    expect(normalizeSettings({ intensity: 75, writingIntensity: 24.6 }).writingIntensity).toBe(25);
+    for (const writingIntensity of ["80", NaN, Infinity, null]) {
+      expect(normalizeSettings({ intensity: 75, writingIntensity }).writingIntensity).toBe(50);
+    }
+    expect(normalizeSettings({ schemaVersion: 3, intensity: 75 }).writingIntensity).toBe(50);
+  });
+
+  it.each([0, 35, 100])("migrates the shared slider at %i%% once, then preserves independent values", async (intensity) => {
+    let stored: Record<string, unknown> = { settings: {
+      schemaVersion: 2, enabled: true, intensity, excludedHosts: ["example.com"], writingSuggestions: true,
+    } };
+    const writes: Record<string, unknown>[] = [];
+    const area = {
+      async get() { return stored; },
+      async set(value: Record<string, unknown>) { writes.push(value); stored = value; },
+    } as unknown as Pick<chrome.storage.StorageArea, "get" | "set">;
+    const migrated = await loadSettings(area);
+    expect(migrated).toEqual({ schemaVersion: 3, enabled: true, intensity, writingIntensity: intensity,
+      excludedHosts: ["example.com"], writingSuggestions: true });
+    await loadSettings(area);
+    expect(writes).toHaveLength(1);
+    await saveSettings({ ...migrated, intensity: 75 }, area);
+    expect(await loadSettings(area)).toMatchObject({ intensity: 75, writingIntensity: intensity });
+    expect(writes).toHaveLength(2);
+  });
+
   it("repairs storage to the exact schema and saves normalized values", async () => {
     let stored: Record<string, unknown> = { settings: {
       schemaVersion: 1,
@@ -49,9 +79,10 @@ describe("settings", () => {
       async set(value: Record<string, unknown>) { writes.push(value); stored = value; },
     } as unknown as Pick<chrome.storage.StorageArea, "get" | "set">;
     await expect(loadSettings(area)).resolves.toEqual({
-      schemaVersion: 2,
+      schemaVersion: 3,
       enabled: false,
       intensity: 34,
+      writingIntensity: 34,
       excludedHosts: ["a.example", "b.example"],
       writingSuggestions: false,
     });
@@ -65,9 +96,10 @@ describe("settings", () => {
       writingSuggestions: true,
     }, area);
     expect(stored).toEqual({ settings: {
-      schemaVersion: 2,
+      schemaVersion: 3,
       enabled: true,
       intensity: 73,
+      writingIntensity: 73,
       excludedHosts: ["z.example"],
       writingSuggestions: true,
     } });
@@ -86,16 +118,18 @@ describe("settings", () => {
     } as unknown as Pick<chrome.storage.StorageArea, "get" | "set">;
 
     await expect(loadSettings(area)).resolves.toEqual({
-      schemaVersion: 2,
+      schemaVersion: 3,
       enabled: false,
       intensity: 65,
+      writingIntensity: 65,
       excludedHosts: ["example.com"],
       writingSuggestions: false,
     });
     expect(stored).toEqual({ settings: {
-      schemaVersion: 2,
+      schemaVersion: 3,
       enabled: false,
       intensity: 65,
+      writingIntensity: 65,
       excludedHosts: ["example.com"],
       writingSuggestions: false,
     } });
@@ -106,6 +140,7 @@ describe("settings", () => {
     expect(isRelevantSettingsChange({ other: { newValue: 1 } }, "local")).toBe(false);
     expect(isRelevantSettingsChange({ settings: { oldValue: value, newValue: value } }, "sync")).toBe(false);
     expect(isRelevantSettingsChange({ settings: { oldValue: value, newValue: { ...value, intensity: 80 } } }, "local")).toBe(true);
+    expect(isRelevantSettingsChange({ settings: { oldValue: value, newValue: { ...value, writingIntensity: 20 } } }, "local")).toBe(true);
     expect(isRelevantSettingsChange({ settings: { oldValue: value, newValue: { ...value, excludedHosts: ["Z.EXAMPLE."] } } }, "local")).toBe(true);
     expect(isRelevantSettingsChange({ settings: {
       oldValue: value,

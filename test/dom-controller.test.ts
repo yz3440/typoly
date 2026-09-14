@@ -9,7 +9,7 @@ const CORPUS: LegacyCorpus = [
   ["work", 2, [["wrok", 1], ["wrk", 1]]],
 ];
 const enabled = (overrides: Partial<Settings> = {}): Settings => ({
-  schemaVersion: 2, enabled: true, intensity: 100, excludedHosts: [], writingSuggestions: false, ...overrides,
+  schemaVersion: 3, enabled: true, intensity: 100, writingIntensity: 100, excludedHosts: [], writingSuggestions: false, ...overrides,
 });
 
 function controller(html: string, extra: Partial<ConstructorParameters<typeof DomController>[0]> = {}) {
@@ -161,6 +161,7 @@ describe("DomController", () => {
     instance.restore();
 
     instance.updateSettings(enabled({ writingSuggestions: true }));
+    instance.updateSettings(enabled({ writingSuggestions: true, writingIntensity: 0 }));
 
     expect(instance.getPageState()).toMatchObject({ status: "restored", reason: "manual-restore" });
     expect(dom.window.document.body.textContent).toBe("work");

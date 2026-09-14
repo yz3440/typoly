@@ -1,14 +1,19 @@
 export const manifest = {
   manifest_version: 3,
   name: "Typoly",
-  description: "Playfully adds realistic-looking typos to webpages and offers opt-in writing suggestions.",
+  description: "Spell check for people who prefer typos. Choose deliberate misspellings as you write, or add them to the webpages you read.",
   version: "2.0.0",
-  minimum_chrome_version: "95",
+  minimum_chrome_version: "111",
   permissions: ["storage"],
   content_security_policy: {
     extension_pages: "script-src 'self'; object-src 'self'",
   },
   content_scripts: [{
+    matches: ["https://docs.google.com/document/*"],
+    js: ["google-docs-main.js"],
+    run_at: "document_start",
+    world: "MAIN",
+  }, {
     matches: ["http://*/*", "https://*/*"],
     js: ["content.js"],
     run_at: "document_idle",

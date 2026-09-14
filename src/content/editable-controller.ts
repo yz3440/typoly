@@ -3,6 +3,7 @@ import type { FindTypoOpportunitiesOptions, TypoOpportunity } from "../core/anal
 import { canonicalizeHost, isHostExcluded, normalizeSettings, settingsEqual } from "../shared/settings.ts";
 import type { CompactCorpus, CorpusIndex, LegacyCorpus, Settings } from "../shared/types.ts";
 import { EditorOverlay } from "./editor-overlay.tsx";
+import { DOCS_EDITOR_SELECTOR, isGoogleDocs } from "./google-docs-protocol.ts";
 import type {
   EditorOverlayLayout,
   EditorOverlayOptions,
@@ -19,7 +20,7 @@ export interface EditorOverlayPort {
   readonly host: HTMLElement;
   update(layout: EditorOverlayLayout): void;
   hitTest(x: number, y: number): OverlayIssue | null;
-  showSuggestion(issue: OverlayIssue, fallbackAnchor?: OverlayRectangle): void;
+  showSuggestion(issue: OverlayIssue, fallbackAnchor?: OverlayRectangle, focus?: boolean): void;
   hideSuggestion(): void;
   isSuggestionOpen(): boolean;
   containsEvent(event: Event): boolean;
@@ -266,8 +267,9 @@ export class EditableController {
 
   updateSettings(value: unknown): void {
     const next = normalizeSettings(value);
-    if (settingsEqual(this.settings, next)) return;
+    const writingChanged = !settingsEqual({ ...this.settings, intensity: next.intensity }, next);
     this.settings = next;
+    if (!writingChanged) return;
     if (!this.shouldRun()) {
       this.endSession();
       return;
@@ -509,7 +511,7 @@ export class EditableController {
     this.analyzedText = content.text;
     this.opportunities = this.filterOpportunities(editor, content, this.findOpportunities(content.text, {
       corpus: this.corpus,
-      intensity: this.settings.intensity,
+      intensity: this.settings.writingIntensity,
       caretOffset,
       seed: this.sessionSeed,
       maxCandidates: 3,
@@ -670,7 +672,7 @@ export class EditableController {
     if (!content) return null;
     const analyzed = this.filterOpportunities(editor, content, this.findOpportunities(content.text, {
       corpus,
-      intensity: this.settings.intensity,
+      intensity: this.settings.writingIntensity,
       caretOffset: null,
       seed: this.sessionSeed,
       maxCandidates: 3,
@@ -872,6 +874,7 @@ export class EditableController {
   }
 
   private isEligibleEditor(element: HTMLElement): element is EditableElement {
+    if (isGoogleDocs(this.document) && element.closest(DOCS_EDITOR_SELECTOR)) return false;
     if (element.ownerDocument !== this.document || element.getRootNode() !== this.document) return false;
     if (!this.isTopLevelDocument() || this.isHiddenOrInert(element) || this.hasSpellcheckDisabled(element)
       || this.isSensitive(element)) return false;
@@ -929,7 +932,7 @@ export class EditableController {
   }
 
   private shouldRun(): boolean {
-    return this.settings.enabled && this.settings.writingSuggestions && this.settings.intensity > 0
+    return this.settings.enabled && this.settings.writingSuggestions && this.settings.writingIntensity > 0
       && !isHostExcluded(this.settings, this.hostname);
   }
 

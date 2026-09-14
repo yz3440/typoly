@@ -7,9 +7,10 @@ import { createDom, settleMutations } from "./helpers/dom.ts";
 
 const CORPUS: LegacyCorpus = [["work", 1, [["wrok", 1]]]];
 const settings: Settings = {
-  schemaVersion: 2,
+  schemaVersion: 3,
   enabled: true,
   intensity: 100,
+  writingIntensity: 100,
   excludedHosts: [],
   writingSuggestions: false,
 };

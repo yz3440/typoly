@@ -101,7 +101,7 @@ const styles = stylex.create({
   },
   card: {
     position: "fixed",
-    width: "208px",
+    width: "max-content",
     maxWidth: "calc(100vw - 16px)",
     maxHeight: "calc(100vh - 16px)",
     boxSizing: "border-box",
@@ -498,12 +498,13 @@ export class EditorOverlay {
     return null;
   }
 
-  showSuggestion(issue: OverlayIssue, fallbackAnchor?: OverlayRectangle): void {
+  showSuggestion(issue: OverlayIssue, fallbackAnchor?: OverlayRectangle, focus = true): void {
     if (!this.layout.issues.some((candidate) => candidate.id === issue.id)) return;
     this.activeIssueId = issue.id;
     this.fallbackAnchor = fallbackAnchor ?? null;
     this.cardPlacement = null;
     this.render();
+    if (!focus) return;
     queueMicrotask(() => {
       this.shadowRoot.querySelector<HTMLElement>("[data-typoly-autofocus=true]")?.focus({ preventScroll: true });
     });
