@@ -1,5 +1,7 @@
 # Typoly
 
+<img src="static/icon.svg" width="96" height="96" alt="Typoly logo">
+
 **Spell check for people who prefer typos.**
 
 Typoly is a Chrome extension that introduces deliberate misspellings into the
