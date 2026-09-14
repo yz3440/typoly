@@ -4,21 +4,26 @@ The canonical version of this policy is published on the
 [Typoly project website](https://www.yufengzhao.com/projects/typoly#privacy-policy).
 This file is its version-controlled repository copy.
 
-Effective September 6, 2026
+Effective September 8, 2026
 
-Typoly processes visible webpage text locally in Chrome to display playful
-misspellings. When the user opts into writing suggestions, Typoly also analyzes
-the currently focused eligible field and temporarily calculates word offsets and
-screen geometry for its underlines. Page and focused-field text never leave the
-page's browser context and are not transmitted, logged, sold, stored, or
-retained by Typoly.
+Typoly offers deliberate misspellings in the text users write and on the
+webpages they read. It processes text locally in Chrome using a packaged
+dictionary. When a user enables Writing Assist, Typoly analyzes the currently
+focused eligible field or Google document and temporarily calculates word
+offsets and screen geometry for its underlines. A writing suggestion changes
+text only when the user chooses it.
+
+Page and focused-field text stay in the page's browser context. Typoly does not
+transmit, log, sell, or persist that text. Active text is held temporarily in
+memory for analysis and editing, as described below. No language model or remote
+writing service receives it.
 
 Typoly stores one settings object in `chrome.storage.local` containing:
 
 - Whether Typoly is globally enabled.
-- The selected intensity percentage.
+- Independent intensity percentages for Content Optimization and Writing Assist.
 - Exact hostnames where the user has disabled Typoly.
-- Whether the user has opted into writing suggestions.
+- Whether the user has opted into Writing Assist through Suggest Spellings.
 
 The current hostname is used locally to support the “This site” control. It is
 stored only when the user chooses to disable Typoly for that hostname.
@@ -50,10 +55,17 @@ clearing Typoly's extension data or uninstalling the extension.
 Typoly reads only the text needed to perform its visible local function.
 Automatic page transformations avoid every form and editable area. The separate
 opt-in suggestion interface reads only a focused text/search input, textarea, or
-simple contenteditable field, keeps that field's text, offsets, and geometry in
+simple contenteditable field, or Google Docs document in editing mode. It keeps
+the active editor's text, offsets, and geometry in
 memory only while focused, and clears them on blur, disablement, exclusion,
-detachment, or navigation. Passwords, sensitive fields, complex rich-text and
-code editors, hidden or inert fields, iframes, shadow-root editors, and internal
+detachment, or navigation. Google Docs support uses a packaged script in the
+document's page context to read its logical text and selection and apply a
+chosen replacement through Docs' own input iframe. The early script sets a
+compatibility marker even when suggestions are disabled; it reads no document
+text until the enabled suggestion controller starts a focused session. Text
+remains in the page context and is never sent to the extension service worker.
+Passwords, sensitive fields, other complex rich-text and
+code editors, hidden or inert fields, general iframes, shadow-root editors, and internal
 or restricted Chrome pages are excluded.
 
 Typoly's use of information complies with the Chrome Web Store User Data

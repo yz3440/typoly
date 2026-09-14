@@ -1,5 +1,11 @@
 # Corpus provenance
 
+Typoly uses a spelling dictionary in reverse: a correctly spelled word points
+to possible misspellings. This local mapping supplies both Writing Assist
+suggestions and Content Optimization page replacements. Each suggestion comes
+from the packaged dictionary; text analysis requires no language model or
+remote service.
+
 `dist/extension/assets/corpus.json.gz` is generated from the standalone
 `typos-dict` mapping in
 [`crate-ci/typos` v1.49.0](https://github.com/crate-ci/typos/releases/tag/v1.49.0).
@@ -50,8 +56,9 @@ extension. Generation uses a normalized gzip timestamp and tests compare the
 output byte-for-byte. The raw upstream CSV and its license remain development
 provenance files and are not included in the extension ZIP.
 
-The content bridge loads this packaged resource only when Typoly is active for
-page transformations or an eligible focused editor needs opt-in suggestions. It
+The content controller loads this packaged resource only when page replacements
+are active or an eligible focused editor, including Google Docs, needs opt-in
+writing suggestions. Each feature uses its own intensity setting. The controller
 decompresses the mapping locally with Chrome's native `DecompressionStream`;
 no corpus, page text, or focused-field text is requested from the internet.
 

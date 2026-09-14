@@ -3,6 +3,11 @@
 This directory vendors the standalone typo mapping from the immutable
 [`crate-ci/typos` v1.49.0 release](https://github.com/crate-ci/typos/releases/tag/v1.49.0).
 
+Typoly reverses the filtered mapping to suggest deliberate misspellings in
+Writing Assist and to replace words through Content Optimization. Both features
+use entries from the packaged dictionary. See
+[corpus provenance](../../CORPUS.md) for the transformation and build process.
+
 - Upstream path: `crates/typos-dict/assets/words.csv`
 - Upstream release commit: `8a48f81`
 - Downloaded: September 1, 2026

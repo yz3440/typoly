@@ -1,22 +1,29 @@
 # Changelog
 
-Public releases of Typoly.
+Release history for Typoly, spell check for people who prefer typos.
 
 ## [2.0.0] - Unreleased
 
-A rebuilt Typoly for modern Chrome, with more control over webpage typos and
-optional playful suggestions while you write.
+A new Writing Assist brings Typoly's deliberate misspellings to your own text.
+For writing that feels too polished, an occasional typo can make the tone more
+immediate and personal. Typoly underlines correctly spelled words and lets you
+choose which ones to change.
 
-- Modern Chrome support through Manifest V3.
-- Content Optimization controls for global enablement, exact-site exclusions,
-  and adjustable typo intensity.
-- Restore original page text or reapply fresh typos without overwriting changes
-  made by the webpage.
 - Opt-in Writing Assist: enable Suggest Spellings to underline eligible words
   in text fields and offer up to three intentionally misspelled alternatives.
   Typed text changes only when you choose a suggestion.
-- A compact, keyboard-accessible popup and suggestion menu, with responsive
-  processing on large pages and support for dynamically added content.
+- Experimental Google Docs writing suggestions using a dedicated local adapter,
+  with stale-edit checks and a popup explanation when the integration is unavailable.
+  Full live compatibility verification remains pending.
+- Hover previews in Google Docs, with a menu sized to its text. Click or use
+  Alt+Enter to open the menu for keyboard selection, and Escape to dismiss it.
+- Independent intensity sliders for page replacements and writing suggestions.
+  Existing settings keep the previous shared percentage as each slider's starting value.
+- Content Optimization controls for global enablement, exact-site exclusions,
+  and adjustable page replacement intensity.
+- Restore original page text or reapply fresh typos without overwriting changes
+  made by the webpage. Responsive processing handles dynamically added content.
+- Chrome 111+ support through Manifest V3 and a compact, keyboard-accessible popup.
 - A refreshed visual identity and live toolbar indicators showing whether
   Typoly is active on the current page.
 - Local processing with no analytics or external requests. Only settings and

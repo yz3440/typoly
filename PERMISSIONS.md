@@ -1,23 +1,37 @@
 # Permission justification
 
-Typoly requests the smallest permission set needed for its user-facing
-behavior.
+Typoly uses local text processing to offer deliberate misspellings as users
+write and to introduce typos into the webpages they read. These two features,
+Writing Assist and Content Optimization, share one permission: `storage`.
 
 ## `storage`
 
-The `storage` permission saves the global enabled toggle, intensity, exact host
-exclusions, and writing-suggestions opt-in in `chrome.storage.local`. It also
+The `storage` permission saves the global enabled toggle, independent Content
+Optimization and Writing Assist intensities, exact host exclusions, and the
+Suggest Spellings opt-in in `chrome.storage.local`. It also
 lets open tabs react to a setting change without reloads. No page or
 focused-field text is stored.
 
 ## HTTP(S) page access
 
 The manifest's `content_scripts.matches` entries cover top-level HTTP and HTTPS
-pages because transforming visible webpage text and providing opt-in suggestions
-inside eligible focused editors are Typoly's sole functions.
-Execution remains in Chrome's isolated extension world. Typoly does not run on
+pages because providing opt-in suggestions inside eligible focused editors and
+transforming visible webpage text are Typoly's sole functions. Writing Assist
+changes a word only after the user chooses a suggestion; automatic page
+replacements skip forms and editable documents.
+The general content script runs in Chrome's isolated extension world. Typoly does not run on
 `file:`, Chrome-internal, extension, or PDF-viewer documents, and it does not
 inject into frames.
+
+A second static script runs at `document_start` in the `MAIN` world only on
+`https://docs.google.com/document/*`, with runtime checks restricting it to
+top-level document IDs. It enables Docs' annotated-canvas compatibility hook
+before Docs initializes. The focused, opt-in controller exchanges validated
+text snapshots and edit requests with this unprivileged script. It accesses
+only Docs' own same-origin input iframe; it does not inject content scripts into
+frames or expose extension APIs to the page. This requires Chrome 111+, adds no
+permission, and makes no external request. The integration depends on
+undocumented Docs interfaces and is disabled when they are missing.
 
 ## Packaged resources
 
