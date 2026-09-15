@@ -105,6 +105,4 @@ in the CRX for historical integrity but is not read or packaged by the v2 build.
 
 Any GitHub release notes for `v1.0.0` must open with:
 
-> Typoly v1.0.0 was originally created on March 16, 2019. The original Git
-> history was not recorded; this release is an archival reconstruction from the
-> original Chrome Web Store CRX.
+> Typoly v1.0.0 was originally created on March 16, 2019. The original Git history was not recorded; this release is an archival reconstruction from the original Chrome Web Store CRX.
