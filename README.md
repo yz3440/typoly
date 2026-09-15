@@ -1,5 +1,7 @@
 # Typoly
 
+<img src="static/icon.svg" width="96" height="96" alt="Typoly logo">
+
 **Spell check for people who prefer typos.**
 
 Typoly is a Chrome extension that introduces deliberate misspellings into the
@@ -22,14 +24,14 @@ offers misspelled alternatives. Nothing changes unless you pick one. Off by
 default. Google Docs support is experimental and relies on undocumented editor
 interfaces.
 
-| ![Typoly suggesting a misspelling for a word in a Google Doc](assets/typoly-writing-suggestion.gif) | ![Alternating between Typoly's misspelling suggestions and Google Docs' spelling corrections](assets/typoly-vs-google-doc.gif) |
+| ![Typoly suggesting a misspelling for a word in a Google Doc](website/assets/typoly-writing-suggestion.gif) | ![Alternating between Typoly's misspelling suggestions and Google Docs' spelling corrections](website/assets/typoly-vs-google-doc.gif) |
 | :-------------------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------------------------------------------: |
 |                                           Choosing a typo                                           |                                             Typoly and Google Docs, back and forth                                             |
 
 **Content Optimization** replaces words in the visible text of pages you read,
 in your browser only, and can restore the original at any time. On by default.
 
-| ![The New York Times homepage with Typoly misspellings](assets/typoly-nyt.png) | ![Wikipedia main page with Typoly misspellings](assets/typoly-wikipedia.png) |
+| ![The New York Times homepage with Typoly misspellings](website/assets/typoly-nyt.png) | ![Wikipedia main page with Typoly misspellings](website/assets/typoly-wikipedia.png) |
 | :----------------------------------------------------------------------------: | :--------------------------------------------------------------------------: |
 |                               The New York Times                               |                                  Wikipedia                                   |
 
@@ -69,7 +71,8 @@ in `static/`. The pinned dictionary in `third_party/` and the original CRX in
 `archive/` are inputs to reproducibility checks, not caches. `.generated/`
 holds the compressed corpus; `dist/extension/` is the only folder to load
 unpacked, and `dist/typoly-2.0.0.zip` is the distributable, containing only
-runtime assets, the corpus, and license notices.
+runtime assets, the corpus, and license notices. `website/` holds the landing
+page and the README media.
 
 Preact and StyleX are compiled into static files at build time. The
 `background.js` service worker only updates the toolbar icon for a tab and
@@ -103,6 +106,4 @@ in the CRX for historical integrity but is not read or packaged by the v2 build.
 
 Any GitHub release notes for `v1.0.0` must open with:
 
-> Typoly v1.0.0 was originally created on March 16, 2019. The original Git
-> history was not recorded; this release is an archival reconstruction from the
-> original Chrome Web Store CRX.
+> Typoly v1.0.0 was originally created on March 16, 2019. The original Git history was not recorded; this release is an archival reconstruction from the original Chrome Web Store CRX.
