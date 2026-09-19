@@ -196,6 +196,9 @@ a:focus-visible {
   text-align: right;
   white-space: nowrap;
 }
+.copyright a {
+  text-decoration: underline;
+}
 
 .policy-nav {
   margin-bottom: 24px;
