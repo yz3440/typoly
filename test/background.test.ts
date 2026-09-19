@@ -29,12 +29,10 @@ function createChromeMock() {
   const onMessage = eventChannel<RuntimeListener>();
   const onUpdated = eventChannel<UpdatedListener>();
   const onReplaced = eventChannel<ReplacedListener>();
-  let callbackError: { message?: string } | undefined;
-  const setIcon = vi.fn((_details: chrome.action.TabIconDetails, callback: () => void) => callback());
-  const setTitle = vi.fn((_details: chrome.action.TitleDetails, callback: () => void) => callback());
+  const setIcon = vi.fn(async (_details: chrome.action.TabIconDetails) => undefined);
+  const setTitle = vi.fn(async (_details: chrome.action.TitleDetails) => undefined);
   const runtime = {
     id: "typoly-extension-id",
-    get lastError() { return callbackError; },
     onMessage,
   };
   const api = { runtime, action: { setIcon, setTitle }, tabs: { onUpdated, onReplaced } };
@@ -45,7 +43,6 @@ function createChromeMock() {
     onReplaced,
     setIcon,
     setTitle,
-    setCallbackError(value: { message?: string } | undefined) { callbackError = value; },
   };
 }
 
@@ -81,14 +78,34 @@ describe("action state classification", () => {
 });
 
 describe("background action controller", () => {
+  it("installs and cleans up without Firefox's unsupported onReplaced event", () => {
+    const mock = createChromeMock();
+    const api = { ...mock.api, tabs: { onUpdated: mock.onUpdated } };
+    const uninstall = installActionController(api);
+    dispatchMessage(mock, { type: messages.REPORT_ACTION_STATE, state: "active" }, sender(7));
+    expect(mock.setIcon).toHaveBeenCalledWith({ tabId: 7, path: ACTION_ICON_PATHS.active });
+    uninstall();
+    expect(mock.onMessage.listeners.size).toBe(0);
+    expect(mock.onUpdated.listeners.size).toBe(0);
+  });
+
+  it("contains rejected action Promises when a tab disappears", async () => {
+    const mock = createChromeMock();
+    mock.setIcon.mockRejectedValueOnce(new Error("closed tab"));
+    mock.setTitle.mockRejectedValueOnce(new Error("closed tab"));
+    setTabActionState(mock.api, 7, "active");
+    await Promise.resolve();
+    expect(mock.setTitle).toHaveBeenCalledOnce();
+  });
+
   it("updates the icon and accessible title for the reporting tab", () => {
     const mock = createChromeMock();
     const uninstall = installActionController(mock.api);
 
     dispatchMessage(mock, { type: messages.REPORT_ACTION_STATE, state: "active" }, sender(7));
 
-    expect(mock.setIcon).toHaveBeenCalledWith({ tabId: 7, path: ACTION_ICON_PATHS.active }, expect.any(Function));
-    expect(mock.setTitle).toHaveBeenCalledWith({ tabId: 7, title: ACTION_TITLES.active }, expect.any(Function));
+    expect(mock.setIcon).toHaveBeenCalledWith({ tabId: 7, path: ACTION_ICON_PATHS.active });
+    expect(mock.setTitle).toHaveBeenCalledWith({ tabId: 7, title: ACTION_TITLES.active });
     uninstall();
   });
 
@@ -152,9 +169,8 @@ describe("background action controller", () => {
     ]);
   });
 
-  it("consumes callback errors and isolates synchronous action failures", () => {
+  it("isolates synchronous action failures", () => {
     const mock = createChromeMock();
-    mock.setCallbackError({ message: "No tab with id" });
     expect(() => setTabActionState(mock.api, 8, "inactive")).not.toThrow();
     mock.setIcon.mockImplementationOnce(() => { throw new Error("closed tab"); });
     expect(() => setTabActionState(mock.api, 8, "neutral")).not.toThrow();

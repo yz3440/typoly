@@ -28,7 +28,7 @@ function chromeMock() {
   return {
     runtime: {
       onMessage: eventChannel<Function>(),
-      sendMessage: vi.fn((_message: unknown, callback?: () => void) => callback?.()),
+      sendMessage: vi.fn(async (_message: unknown) => undefined),
     },
     storage: { onChanged: eventChannel<Function>() },
   };

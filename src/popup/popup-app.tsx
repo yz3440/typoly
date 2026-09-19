@@ -1,3 +1,4 @@
+import { extensionApi } from "../shared/browser.ts";
 import * as stylex from "@stylexjs/stylex";
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 
@@ -19,23 +20,23 @@ export interface PopupApi {
   onSettingsChanged(listener: () => void): () => void;
 }
 
-function chromeApi(): PopupApi {
+function browserApi(): PopupApi {
   return {
     loadSettings,
     saveSettings,
     async queryActiveTabId() {
-      const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
+      const tabs = await extensionApi().tabs.query({ active: true, currentWindow: true });
       return Number.isInteger(tabs[0]?.id) ? tabs[0]?.id ?? null : null;
     },
     async sendPageMessage(tabId, type) {
-      return chrome.tabs.sendMessage(tabId, { type }) as Promise<PageState>;
+      return extensionApi().tabs.sendMessage(tabId, { type }) as Promise<PageState>;
     },
     onSettingsChanged(listener) {
       const handler = (changes: Record<string, chrome.storage.StorageChange>, areaName: string): void => {
         if (isRelevantSettingsChange(changes, areaName)) listener();
       };
-      chrome.storage.onChanged.addListener(handler);
-      return () => chrome.storage.onChanged.removeListener(handler);
+      extensionApi().storage.onChanged.addListener(handler);
+      return () => extensionApi().storage.onChanged.removeListener(handler);
     },
   };
 }
@@ -453,7 +454,7 @@ function SwitchMark(): preact.JSX.Element {
 }
 
 export function PopupApp({ api: providedApi }: { api?: PopupApi }): preact.JSX.Element {
-  const [api] = useState<PopupApi>(() => providedApi ?? chromeApi());
+  const [api] = useState<PopupApi>(() => providedApi ?? browserApi());
   const [settings, setSettings] = useState<Settings>({ ...DEFAULT_SETTINGS, excludedHosts: [] });
   const [settingsReady, setSettingsReady] = useState(false);
   const [tabId, setTabId] = useState<number | null>(null);
@@ -477,7 +478,7 @@ export function PopupApp({ api: providedApi }: { api?: PopupApi }): preact.JSX.E
       connectionAttemptsRef.current += 1;
       const unavailable = connectionAttemptsRef.current >= 4;
       setPage(unavailable
-        ? unsupported("Typoly cannot run on this kind of Chrome page.")
+        ? unsupported("Typoly cannot run on this kind of browser page.")
         : { ...loadingState });
       setPageResolved(unavailable);
     }

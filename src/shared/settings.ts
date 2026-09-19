@@ -1,3 +1,5 @@
+import { settingsStorage } from "./browser.ts";
+import type { SettingsStorage } from "./browser.ts";
 import type { Settings } from "./types.ts";
 
 export const SETTINGS_KEY = "settings";
@@ -12,7 +14,7 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = Object.freeze({
 });
 
 type UnknownRecord = Record<string, unknown>;
-type StorageArea = Pick<chrome.storage.StorageArea, "get" | "set">;
+type StorageArea = SettingsStorage;
 
 export function canonicalizeHost(value: unknown): string {
   if (typeof value !== "string") return "";
@@ -103,8 +105,7 @@ function isExactStoredShape(value: unknown, normalized: Settings): value is Sett
 
 function storageArea(area?: StorageArea): StorageArea {
   if (area) return area;
-  if (!globalThis.chrome?.storage?.local) throw new Error("Chrome local storage is unavailable");
-  return globalThis.chrome.storage.local;
+  return settingsStorage();
 }
 
 export async function loadSettings(area?: StorageArea): Promise<Settings> {

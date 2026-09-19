@@ -1,3 +1,4 @@
+import { extensionApi } from "../shared/browser.ts";
 import * as stylex from "@stylexjs/stylex";
 import { render } from "preact";
 
@@ -267,7 +268,7 @@ const INSTRUCTIONS_ID = "typoly-suggestion-instructions";
 
 function defaultStylesheetUrl(): string {
   try {
-    return globalThis.chrome?.runtime?.getURL?.("assets/editor.css") ?? "";
+    return extensionApi().runtime.getURL("assets/editor.css") ?? "";
   } catch {
     return "";
   }

@@ -1,3 +1,4 @@
+import { extensionApi } from "../shared/browser.ts";
 import type { CompactCorpus, CompactCorpusRecord } from "../shared/types.ts";
 
 const CORPUS_PATH = "assets/corpus.json.gz";
@@ -22,7 +23,7 @@ export function parseCompactCorpus(value: unknown): CompactCorpus {
 }
 
 export async function loadPackagedCorpus(
-  url = chrome.runtime.getURL(CORPUS_PATH),
+  url = extensionApi().runtime.getURL(CORPUS_PATH),
   fetcher: typeof fetch = fetch,
 ): Promise<CompactCorpus> {
   const response = await fetcher(url);

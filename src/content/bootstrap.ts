@@ -1,3 +1,4 @@
+import { extensionApi, sendRuntimeMessage } from "../shared/browser.ts";
 import {
   canonicalizeHost,
   DEFAULT_SETTINGS,
@@ -26,7 +27,7 @@ import { isGoogleDocs } from "./google-docs-protocol.ts";
 
 interface ChromeApi {
   runtime?: Pick<typeof chrome.runtime, "onMessage">
-    & Partial<Pick<typeof chrome.runtime, "lastError" | "sendMessage">>;
+    & { sendMessage?: (message: unknown) => Promise<unknown> };
   storage?: {
     onChanged: typeof chrome.storage.onChanged;
   };
@@ -85,7 +86,10 @@ function unsupported(reason: string, hostname: string | null = null): PageState 
 export function bootstrap(options: BootstrapOptions = {}): Promise<ContentRuntime> {
   const windowObject = options.window ?? globalThis.window;
   const documentObject = options.document ?? windowObject.document;
-  const chromeApi = options.chrome ?? globalThis.chrome;
+  const chromeApi: ChromeApi = options.chrome ?? {
+    runtime: { onMessage: extensionApi().runtime.onMessage, sendMessage: sendRuntimeMessage },
+    storage: extensionApi().storage,
+  };
   const support = detectPageSupport(windowObject, documentObject);
   let controller: DomController | null = null;
   let editableController: EditableController | null = null;
@@ -125,10 +129,7 @@ export function bootstrap(options: BootstrapOptions = {}): Promise<ContentRuntim
     if (!runtime?.sendMessage) return;
     const report: ActionStateReport = { type: messages.REPORT_ACTION_STATE, state };
     try {
-      runtime.sendMessage(report, () => {
-        // Consume callback-only messaging errors when the worker is restarting.
-        void runtime.lastError?.message;
-      });
+      void runtime.sendMessage(report).catch(() => undefined);
     } catch {
       // A report is advisory; page behavior must not depend on the worker.
     }

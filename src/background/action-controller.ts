@@ -1,3 +1,4 @@
+import { extensionApi, setActionIcon, setActionTitle } from "../shared/browser.ts";
 import { isActionStateReport } from "../shared/types.ts";
 import type { ActionVisualState } from "../shared/types.ts";
 
@@ -21,16 +22,15 @@ interface ChromeEvent<Listener> {
 export interface ActionControllerChromeApi {
   runtime: {
     id: string;
-    readonly lastError: { message?: string } | undefined;
     onMessage: ChromeEvent<RuntimeMessageListener>;
   };
   action: {
-    setIcon(details: chrome.action.TabIconDetails, callback: () => void): void;
-    setTitle(details: chrome.action.TitleDetails, callback: () => void): void;
+    setIcon(details: chrome.action.TabIconDetails): Promise<void>;
+    setTitle(details: chrome.action.TitleDetails): Promise<void>;
   };
   tabs: {
     onUpdated: ChromeEvent<TabUpdatedListener>;
-    onReplaced: ChromeEvent<TabReplacedListener>;
+    onReplaced?: ChromeEvent<TabReplacedListener>;
   };
 }
 
@@ -62,12 +62,6 @@ function isValidTabId(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 }
 
-function consumeLastError(runtime: ActionControllerChromeApi["runtime"]): void {
-  // Reading lastError inside the callback prevents Chrome from logging an
-  // unchecked error when a tab disappears between an event and the update.
-  void runtime.lastError?.message;
-}
-
 export function setTabActionState(
   chromeApi: ActionControllerChromeApi,
   tabId: number,
@@ -75,19 +69,23 @@ export function setTabActionState(
 ): void {
   if (!isValidTabId(tabId)) return;
   try {
-    chromeApi.action.setIcon({ tabId, path: ACTION_ICON_PATHS[state] }, () => consumeLastError(chromeApi.runtime));
+    void chromeApi.action.setIcon({ tabId, path: ACTION_ICON_PATHS[state] }).catch(() => undefined);
   } catch {
     // A disappearing tab is an expected race and needs no retry or stored state.
   }
   try {
-    chromeApi.action.setTitle({ tabId, title: ACTION_TITLES[state] }, () => consumeLastError(chromeApi.runtime));
+    void chromeApi.action.setTitle({ tabId, title: ACTION_TITLES[state] }).catch(() => undefined);
   } catch {
     // Keep icon and title updates independent when Chrome rejects one call.
   }
 }
 
 export function installActionController(
-  chromeApi: ActionControllerChromeApi = globalThis.chrome as ActionControllerChromeApi,
+  chromeApi: ActionControllerChromeApi = {
+    runtime: extensionApi().runtime,
+    action: { setIcon: setActionIcon, setTitle: setActionTitle },
+    tabs: extensionApi().tabs,
+  },
 ): () => void {
   const messageListener: RuntimeMessageListener = (message, sender) => {
     if (!isActionStateReport(message)
@@ -105,11 +103,11 @@ export function installActionController(
 
   chromeApi.runtime.onMessage.addListener(messageListener);
   chromeApi.tabs.onUpdated.addListener(tabUpdatedListener);
-  chromeApi.tabs.onReplaced.addListener(tabReplacedListener);
+  chromeApi.tabs.onReplaced?.addListener(tabReplacedListener);
 
   return () => {
     chromeApi.runtime.onMessage.removeListener(messageListener);
     chromeApi.tabs.onUpdated.removeListener(tabUpdatedListener);
-    chromeApi.tabs.onReplaced.removeListener(tabReplacedListener);
+    chromeApi.tabs.onReplaced?.removeListener(tabReplacedListener);
   };
 }
