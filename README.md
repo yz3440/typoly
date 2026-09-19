@@ -26,7 +26,7 @@ interfaces.
 
 | ![Typoly suggesting a misspelling for a word in a Google Doc](website/assets/typoly-writing-suggestion.gif) | ![Alternating between Typoly's misspelling suggestions and Google Docs' spelling corrections](website/assets/typoly-vs-google-doc.gif) |
 | :-------------------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------------------------------------------: |
-|                                           Choosing a typo                                           |                                             Typoly and Google Docs, back and forth                                             |
+|                                           Choosing a typo                                           |                                             Using Typoly with Google Docs Spell Check                                             |
 
 **Content Optimization** replaces words in the visible text of pages you read,
 in your browser only, and can restore the original at any time. On by default.
