@@ -103,7 +103,7 @@ browser sessions. No store submission or website deployment was performed.
 4. Use the listing copy below, the existing 128px Typoly icon, and fresh Firefox
    screenshots from `dist/release-media/`. Capture the real toolbar popup, writing
    suggestion, and restored/transformed fixture page without personal data.
-5. Deploy `website/index.html` and `website/privacy.html` together. Supply the
+5. Deploy `website/`, including both pages, `styles.css`, and `assets/`. Supply the
    app's public homepage URL and its sibling `privacy.html` URL as the privacy
    policy. Verify both URLs are publicly accessible and the published policy
    matches `PRIVACY.md` before submission. Use the same policy URL for the Chrome
