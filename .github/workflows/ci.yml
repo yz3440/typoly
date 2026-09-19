@@ -17,7 +17,7 @@ jobs:
       - name: Use Node.js 24
         uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version: 24.20.0
           cache: npm
       - name: Install dependencies
         run: npm ci
@@ -31,4 +31,45 @@ jobs:
           printf 'abi <abi/4.0>,\ninclude <tunables/global>\nprofile typoly-ci-chrome "%s" flags=(unconfined) {\n  userns,\n}\n' "$typoly_chrome" | sudo tee /etc/apparmor.d/typoly-ci-chrome > /dev/null
           sudo apparmor_parser -r /etc/apparmor.d/typoly-ci-chrome
       - name: Check
-        run: npm run check
+        run: npm run typecheck && npm run lint && npm run test:unit && npm run validate && npx vitest run test/chrome.integration.test.ts && node scripts/package-extension.ts && npm run package:source
+
+      - name: Retain Chrome package and reviewer sources
+        uses: actions/upload-artifact@v4
+        with:
+          name: chrome-and-reviewer-sources
+          path: |
+            dist/typoly-*-source.zip
+            dist/typoly-2.1.0.zip
+
+  firefox:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ["140.0", "156.0"]
+    env:
+      PUPPETEER_BROWSER: firefox
+      PUPPETEER_FIREFOX_VERSION: stable_${{ matrix.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24.20.0
+          cache: npm
+      - run: npm ci
+      - name: Install pinned Firefox
+        run: npx puppeteer browsers install firefox
+      - name: Configure Firefox sandbox
+        run: |
+          typoly_firefox="$(node --input-type=module -e 'import puppeteer from "puppeteer"; process.stdout.write(await puppeteer.executablePath({browser: "firefox"}))')"
+          test -x "$typoly_firefox"
+          printf 'abi <abi/4.0>,\ninclude <tunables/global>\nprofile typoly-ci-firefox "%s" flags=(unconfined) {\n  userns,\n}\n' "$typoly_firefox" | sudo tee /etc/apparmor.d/typoly-ci-firefox > /dev/null
+          sudo apparmor_parser -r /etc/apparmor.d/typoly-ci-firefox
+      - name: Validate and test Firefox
+        run: npm run validate:firefox && npx vitest run test/firefox.integration.test.ts && node scripts/package-extension.ts --browser=firefox
+      - name: Retain validated Firefox package
+        uses: actions/upload-artifact@v4
+        with:
+          name: firefox-${{ matrix.version }}
+          path: dist/typoly-*-firefox.zip

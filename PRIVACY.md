@@ -7,7 +7,7 @@ This file is its version-controlled repository copy.
 Effective September 8, 2026
 
 Typoly offers deliberate misspellings in the text users write and on the
-webpages they read. It processes text locally in Chrome using a packaged
+webpages they read. It processes text locally in the browser using a packaged
 dictionary. When a user enables Writing Assist, Typoly analyzes the currently
 focused eligible field or Google document and temporarily calculates word
 offsets and screen geometry for its underlines. A writing suggestion changes
@@ -18,7 +18,7 @@ transmit, log, sell, or persist that text. Active text is held temporarily in
 memory for analysis and editing, as described below. No language model or remote
 writing service receives it.
 
-Typoly stores one settings object in `chrome.storage.local` containing:
+Typoly stores one settings object in extension `storage.local` containing:
 
 - Whether Typoly is globally enabled.
 - Independent intensity percentages for Content Optimization and Writing Assist.
@@ -39,9 +39,9 @@ extension. Typoly loads them locally only when their corresponding behavior is
 needed. These internal extension requests do not send the page hostname, page
 text, focused-field text, or settings to any server.
 
-Typoly uses a small event-driven extension service worker to keep the toolbar
-icon synchronized with each tab. The content script reports only one of three
-visual states: active, inactive, or neutral. Chrome adds its standard sender
+Typoly uses a small event-driven background component (a Chrome service worker
+or Firefox event page) to keep the toolbar icon synchronized with each tab. The content script reports only one of three
+visual states: active, inactive, or neutral. The browser adds its standard sender
 metadata to that internal message; the worker reads only the extension ID,
 top-frame ID, and numeric tab ID. It never reads the available URL or origin
 fields. The content-authored payload contains no page text, focused-field text,
@@ -49,7 +49,7 @@ hostname, or settings. The worker does not store these state reports and makes
 no network requests.
 
 Settings stay in the browser profile's extension storage and are subject to
-Chrome's own profile and device-management behavior. Users can remove them by
+the browser's own profile and device-management behavior. Users can remove them by
 clearing Typoly's extension data or uninstalling the extension.
 
 Typoly reads only the text needed to perform its visible local function.
@@ -63,10 +63,10 @@ document's page context to read its logical text and selection and apply a
 chosen replacement through Docs' own input iframe. The early script sets a
 compatibility marker even when suggestions are disabled; it reads no document
 text until the enabled suggestion controller starts a focused session. Text
-remains in the page context and is never sent to the extension service worker.
+remains in the page context and is never sent to the background component.
 Passwords, sensitive fields, other complex rich-text and
 code editors, hidden or inert fields, general iframes, shadow-root editors, and internal
-or restricted Chrome pages are excluded.
+or restricted browser pages are excluded.
 
 Typoly's use of information complies with the Chrome Web Store User Data
 Policy, including its Limited Use requirements.

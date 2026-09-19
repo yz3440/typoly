@@ -13,6 +13,7 @@ export default defineConfig({
     preact(),
   ],
   test: {
+    include: ["test/**/*.test.{ts,tsx}"],
     environment: "node",
     restoreMocks: true,
     testTimeout: 10_000,

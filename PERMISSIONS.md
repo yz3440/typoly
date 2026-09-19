@@ -8,7 +8,7 @@ Writing Assist and Content Optimization, share one permission: `storage`.
 
 The `storage` permission saves the global enabled toggle, independent Content
 Optimization and Writing Assist intensities, exact host exclusions, and the
-Suggest Spellings opt-in in `chrome.storage.local`. It also
+Suggest Spellings opt-in in extension `storage.local`. It also
 lets open tabs react to a setting change without reloads. No page or
 focused-field text is stored.
 
@@ -19,8 +19,8 @@ pages because providing opt-in suggestions inside eligible focused editors and
 transforming visible webpage text are Typoly's sole functions. Writing Assist
 changes a word only after the user chooses a suggestion; automatic page
 replacements skip forms and editable documents.
-The general content script runs in Chrome's isolated extension world. Typoly does not run on
-`file:`, Chrome-internal, extension, or PDF-viewer documents, and it does not
+The general content script runs in the browser's isolated extension world. Typoly does not run on
+`file:`, browser-internal, extension, or PDF-viewer documents, and it does not
 inject into frames.
 
 A second static script runs at `document_start` in the `MAIN` world only on
@@ -29,7 +29,7 @@ top-level document IDs. It enables Docs' annotated-canvas compatibility hook
 before Docs initializes. The focused, opt-in controller exchanges validated
 text snapshots and edit requests with this unprivileged script. It accesses
 only Docs' own same-origin input iframe; it does not inject content scripts into
-frames or expose extension APIs to the page. This requires Chrome 111+, adds no
+frames or expose extension APIs to the page. This requires Chrome 111+ or Firefox 140+, adds no
 permission, and makes no external request. The integration depends on
 undocumented Docs interfaces and is disabled when they are missing.
 
@@ -37,20 +37,21 @@ undocumented Docs interfaces and is disabled when they are missing.
 
 The generated `assets/corpus.json.gz` dictionary and static
 `assets/editor.css` Shadow DOM stylesheet are the only web-accessible resources.
-They are limited to the same HTTP(S) matches and use session-randomized dynamic
-extension URLs. The isolated content script loads these local packaged files
+They are limited to the same HTTP(S) matches. Chrome uses session-randomized
+dynamic extension URLs; Firefox uses its native extension UUID URLs. The isolated content script loads these local packaged files
 only after its lightweight message bridge starts and only when the corresponding
 feature needs them. This declaration is not an added permission and does not
 contact an external host.
 
-## Event-driven service worker
+## Event-driven background component
 
-The Manifest V3 service worker updates the toolbar icon and accessible title for
+The Manifest V3 background component (a Chrome service worker or Firefox
+nonpersistent event page) updates the toolbar icon and accessible title for
 the tab that sent an internal state report. The message payload contains only an
-active, inactive, or neutral enum. From Chrome's standard sender metadata, the
+active, inactive, or neutral enum. From the browser's standard sender metadata, the
 worker reads only the extension ID, top-frame ID, and numeric tab ID; it never
 reads URL or title fields. It also resets a tab to neutral during navigation or
-tab replacement so a previous page's state is never left behind. The worker
+tab replacement (Chrome only) so a previous page's state is never left behind. The worker
 uses no timers, storage, network access, or persistent process, and declaring it
 does not request an additional permission.
 

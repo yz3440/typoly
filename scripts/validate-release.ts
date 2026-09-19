@@ -1,3 +1,4 @@
+import { browserBuild, parseBrowserTarget } from "./lib/browser-target.ts";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { access, readFile, readdir, stat } from "node:fs/promises";
@@ -12,7 +13,8 @@ import {
 } from "../src/shared/palette.ts";
 
 const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const extensionRoot = path.join(repositoryRoot, "dist", "extension");
+const browser = parseBrowserTarget();
+const { extensionRoot } = browserBuild(browser);
 const expectedCrxHash = "71f1ad018aaf9d83ec04ebd135d1c05735057ddd4e74f8d6af910eafb0a452e5";
 const expectedDictionaryHash = "70d79fa82ac3ae174ca05b821cb01bea8d999b0a748c3ad6938787e432525f01";
 const expectedLicenseHash = "6efb0476a1cc085077ed49357026d8c173bf33017278ef440f222fb9cbcb66e6";
@@ -319,7 +321,7 @@ function stylesheetUrls(source: string): string[] {
     .map((match) => match[1] ?? match[2] ?? match[3] ?? "");
 }
 
-const manifest = await readJson<Record<string, unknown>>("dist/extension/manifest.json");
+const manifest = await readJson<Record<string, unknown>>(path.relative(repositoryRoot, path.join(extensionRoot, "manifest.json")));
 const packageJson = await readJson<{
   version: string;
   license: string;
@@ -340,18 +342,28 @@ assert.equal(hash(await readFile(path.join(repositoryRoot, "archive", "typoly-1.
 assert.equal(hash(await readFile(path.join(repositoryRoot, "third_party", "typos-dict-1.49.0", "words.csv"))), expectedDictionaryHash);
 assert.equal(hash(await readFile(path.join(repositoryRoot, "third_party", "typos-dict-1.49.0", "LICENSE-MIT"))), expectedLicenseHash);
 assert.equal(manifest.manifest_version, 3);
-assert.equal(manifest.version, "2.0.0");
+assert.equal(manifest.version, "2.1.0");
 assert.equal(packageJson.version, manifest.version);
 assert.equal(packageJson.license, "MIT");
 assert.deepEqual(await readFile(path.join(extensionRoot, "LICENSE")),
   await readFile(path.join(repositoryRoot, "LICENSE")), "Packaged license must match the repository license byte-for-byte");
-assert.equal(manifest.minimum_chrome_version, "111");
+if (browser === "chrome") {
+  assert.equal(manifest.minimum_chrome_version, "111");
+  assert.equal("browser_specific_settings" in manifest, false);
+} else {
+  assert.equal("minimum_chrome_version" in manifest, false);
+  assert.deepEqual(manifest.browser_specific_settings, { gecko: {
+    id: "typoly@yufengzhao.com", strict_min_version: "140.0",
+    data_collection_permissions: { required: ["none"] },
+  } });
+}
 assert.deepEqual(manifest.permissions, ["storage"]);
 assert.deepEqual(manifest.content_security_policy, { extension_pages: "script-src 'self'; object-src 'self'" });
 for (const forbidden of ["host_permissions", "optional_permissions", "update_url", "key"]) {
   assert.equal(forbidden in manifest, false, `Manifest must omit ${forbidden}`);
 }
-assert.deepEqual(manifest.background, { service_worker: "background.js" });
+assert.deepEqual(manifest.background, browser === "chrome"
+  ? { service_worker: "background.js" } : { scripts: ["background.js"], persistent: false });
 
 const contentScripts = manifest.content_scripts as Array<Record<string, unknown>>;
 assert.equal(contentScripts.length, 2);
@@ -364,8 +376,8 @@ assert.deepEqual(contentScripts[1], {
 assert.deepEqual(manifest.web_accessible_resources, [{
   resources: ["assets/corpus.json.gz", "assets/editor.css"],
   matches: ["http://*/*", "https://*/*"],
-  use_dynamic_url: true,
-}], "Only the session-randomized packaged corpus and editor stylesheet may be web accessible");
+  ...(browser === "chrome" ? { use_dynamic_url: true } : {}),
+}], "Only the packaged corpus and editor stylesheet may be web accessible");
 
 const action = manifest.action as Record<string, unknown>;
 const icons = manifest.icons as Record<string, string>;
@@ -472,7 +484,7 @@ assert.equal(moduleDeclarationPattern.test(docsSource), false, "Docs bridge must
 assert.equal(networkApiPattern.test(docsSource), false, "Docs bridge must not use network APIs");
 assert.equal(dynamicModulePattern.test(docsSource), false, "Docs bridge must not load code dynamically");
 assert.equal(runtimeStylePattern.test(docsSource), false, "Docs bridge must not inject stylesheets");
-assert.equal(/\b(?:chrome|fetch)\b/u.test(docsSource), false, "Docs bridge must not access extension APIs or fetch");
+assert.equal(/\b(?:chrome|browser|fetch)\b/u.test(docsSource), false, "Docs bridge must not access extension APIs or fetch");
 assert.deepEqual(literalElementNames(docsSource), [], "Docs bridge must not create page elements");
 assert((await stat(path.join(extensionRoot, "google-docs-main.js"))).size <= 15 * 1024, "Docs bridge exceeds 15 KiB");
 assert(editorCss.trim().length > 0, "Editor stylesheet must not be empty");
@@ -560,7 +572,7 @@ assert.equal((backgroundSource.match(/\bgetURL\b/gu) ?? []).length, 0,
   "Background service worker must not resolve or load packaged resources dynamically");
 assert.equal(packageJson.private, true);
 assert.equal("dependencies" in packageJson, false, "Extension libraries must be bundled from devDependencies");
-assert.deepEqual(packageJson.browserslist, ["Chrome >= 111"]);
+assert.deepEqual(packageJson.browserslist, ["Chrome >= 111", "Firefox >= 140"]);
 assert.deepEqual(packageJson.allowScripts, {
   "fsevents@2.3.3": true,
   "puppeteer@25.9.0": true,
@@ -573,4 +585,4 @@ assert.equal(packageJson.devDependencies["@stylexjs/stylex"], "0.19.0");
 assert.equal(packageJson.devDependencies["@stylexjs/unplugin"], "0.19.0");
 assert.equal("@tailwindcss/vite" in packageJson.devDependencies, false);
 assert.equal("tailwindcss" in packageJson.devDependencies, false);
-process.stdout.write(`Validated MV3 manifest, ${extensionFiles.length} packaged files, size budgets, and archived v1 integrity.\n`);
+process.stdout.write(`Validated ${browser} MV3 manifest, ${extensionFiles.length} packaged files, size budgets, and archived v1 integrity.\n`);

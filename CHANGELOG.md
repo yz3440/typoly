@@ -2,6 +2,17 @@
 
 Release history for Typoly, spell check for people who prefer typos.
 
+## [2.1.0] - Unreleased
+
+- Add a Firefox desktop 140+ build sharing Chrome's dictionary, settings, popup,
+  page transformations, and experimental Google Docs bridge.
+- Normalize browser APIs and handle Firefox's nonpersistent background script
+  and unsupported tab-replacement event.
+- Add separate browser packages, reviewer sources, Firefox integration coverage,
+  and a publication checklist requiring live Google Docs parity.
+- Add browser logos to the website's Chrome install and Firefox coming-soon controls.
+- Firefox store publication and live Google Docs parity verification are pending.
+
 ## [2.0.0] - Unreleased
 
 A new Writing Assist brings Typoly's deliberate misspellings to your own text.

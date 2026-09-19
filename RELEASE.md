@@ -1,0 +1,137 @@
+# Typoly 2.1.0 release
+
+Targets: Chrome 111+ and Firefox desktop 140+. Safari and mobile are not part
+of this release. Mozilla publisher setup and live Google Docs acceptance are
+pending. Do not publish Firefox or activate its install link until every gate
+below has evidence. Automated fixtures do not establish live Docs parity.
+
+## Build artifacts
+
+Use Node 24.20.0 and npm 11.19.0. Install dependencies with `npm ci`. Install the
+test browser using `PUPPETEER_FIREFOX_VERSION=stable_156.0 npx puppeteer browsers install firefox`.
+Run `PUPPETEER_FIREFOX_VERSION=stable_156.0 npm run check`.
+
+- `dist/typoly-2.1.0.zip`: Chrome Web Store upload.
+- `dist/typoly-2.1.0-firefox.zip`: Mozilla Add-ons upload.
+- `dist/typoly-2.1.0-source.zip`: private Mozilla reviewer source submission.
+
+CI tests Firefox 140.0 and pinned stable 156.0. Upgrade the stable pin deliberately.
+Rebuild and attach matching source for every Firefox version. Retain the three
+artifacts and their SHA-256 checksums with each release; no credentials belong
+in archives or the repository. `REVIEWER.md` contains exact rebuild instructions.
+
+## Release gates and evidence
+
+Record date, OS, browser version, extension build hash, result, and reproduction
+notes for each gate. Use a disposable document owned by the tester.
+
+- [ ] All type, lint, unit, Chrome integration, Firefox 140/current integration,
+  manifest, privacy, size, archive, and Mozilla `web-ext lint` checks pass.
+- [ ] A fresh extraction of the reviewer archive rebuilds byte-identical Firefox
+  runtime files and ZIP using the documented toolchain.
+- [ ] Firefox: real toolbar popup opens, controls work, active/inactive titles
+  track tab navigation, and multiple tabs keep independent states.
+- [ ] Firefox: install permission text matches `PERMISSIONS.md`; allow/deny site
+  access behaves correctly; browser-internal pages and the Add-ons store remain
+  unsupported without errors or edits.
+- [ ] Firefox: settings and site exclusions survive a browser restart with the
+  signed extension installed. Temporary development installs do not survive
+  restart and cannot establish this gate.
+- [ ] Real Google Docs in Chrome and Firefox: reload a document after installation;
+  confirm suggestions start only after opt-in, underlines follow selection,
+  a chosen typo replaces the correct range, formatting remains intact, and
+  native undo/redo work.
+- [ ] Real Google Docs: typing, caret moves, stale suggestions, IME composition,
+  blur/refocus, disabling suggestions, exclusions, and document reload behave
+  equivalently in both browsers. Record any Google Docs compatibility failure;
+  it blocks Firefox publication rather than removing Docs support silently.
+- [ ] Website: desktop and 375px layout, keyboard focus, both local logos, and
+  disabled Firefox control are correct. No Safari control appears.
+
+### Automated versus manual coverage
+
+The Firefox suite uses the actual package and native extension APIs for corpus
+loading, rewriting/restoration, mutations, exclusions, settings persistence
+across popup reopen, text-field suggestions, and a controlled Docs bridge.
+The Docs fixture is not Google's implementation. Live Docs, native toolbar
+interaction, store installation, and restart persistence require manual evidence.
+
+Development screenshots can be captured with `TYPOLY_CAPTURE_RELEASE_MEDIA=1`
+when running the Firefox suite. These show controlled fixtures, not live Google
+Docs. Firefox BiDi cannot capture privileged extension popup pages, so capture
+the actual toolbar popup manually for the store listing.
+
+## Local verification — September 19, 2026
+
+Verified on macOS with Node 24.20.0 and npm 11.19.0:
+
+- TypeScript and ESLint pass; 140 unit/component tests pass.
+- Both Chrome integration tests pass against the packaged Chrome extension.
+- Both Firefox integration tests pass on Firefox 140.0 and 156.0, including
+  input, textarea, contenteditable, toolbar title, popup, and Docs fixture checks.
+- Both release validators pass. Mozilla web-ext 10.6.0 reports zero errors and
+  three reviewed warnings documented in `REVIEWER.md`.
+- A fresh extraction plus `npm ci --offline` and `npm run package:firefox`
+  reproduces all 24 Firefox runtime files and its ZIP byte-for-byte.
+- Website verified at 1024px and 375px: both local logos, Chrome link, disabled
+  Firefox control, keyboard focus, and no horizontal overflow.
+- Development screenshots are in `dist/release-media/`; package checksums are
+  in `dist/SHA256SUMS`. CI is configured but has not been run on GitHub here.
+
+Live Google Docs, native Firefox toolbar UI, install permission prompts,
+signed-install restart persistence, account setup, and store publication remain
+pending. The browser tests use isolated profiles, not the owner's signed-in
+browser sessions. No store submission or website deployment was performed.
+
+## Mozilla submission
+
+1. The owner creates a Mozilla account, verifies it, and completes the publisher
+   profile and developer agreement at <https://addons.mozilla.org/developers/>.
+2. Submit a listed desktop Firefox extension named **Typoly**, ID
+   `typoly@yufengzhao.com`. Do not opt into Android distribution.
+3. Upload the Firefox ZIP and matching source ZIP; use `REVIEWER.md` for review
+   notes. Declare no data collection/transmission, matching the manifest.
+4. Use the listing copy below, the existing 128px Typoly icon, and fresh Firefox
+   screenshots from `dist/release-media/`. Capture the real toolbar popup, writing
+   suggestion, and restored/transformed fixture page without personal data.
+5. Supply the privacy policy and homepage:
+   <https://www.yufengzhao.com/projects/typoly#privacy-policy> and
+   <https://www.yufengzhao.com/projects/typoly>. Ensure the published policy
+   matches `PRIVACY.md` before submission.
+6. Obtain a signed unlisted candidate for restart testing if needed before public
+   review/release. Resolve review findings and install the signed listed build
+   in a clean profile before considering the Firefox release complete.
+
+Source submission requirements:
+<https://extensionworkshop.com/documentation/publish/source-code-submission/>.
+
+## Listing copy
+
+**Summary:** Spell check for people who prefer typos. Choose deliberate
+misspellings as you write, or add them to the webpages you read.
+
+**Description:** Typoly offers two local tools for deliberate misspellings.
+Writing Assist underlines eligible words in text fields and Google Docs and
+offers alternatives. Nothing changes unless you choose a suggestion. Content
+Optimization introduces typos into visible webpage text, with controls to
+restore the original, adjust intensity, or exclude a site. Writing Assist is
+off by default; Content Optimization is on by default. Google Docs support is
+experimental and depends on undocumented editor interfaces. Passwords,
+sensitive fields, code editors, and other complex rich-text editors are excluded.
+Everything runs locally with a packaged dictionary: no account, language model,
+analytics, or external requests. Only settings and excluded hostnames are saved.
+Requires Firefox desktop 140 or newer.
+
+## Chrome and website rollout
+
+Publish the Chrome ZIP to the existing listing after regression checks:
+<https://chromewebstore.google.com/detail/typoly/nnnmffmjeijfaklckaaalljcafllecaj>.
+
+Firefox public listing URL: **pending Mozilla approval**.
+
+Only when the Firefox listing is live and verified, replace the disabled website
+button with an anchor labeled **Install for Firefox**, preserving its logo and
+styling. Use the actual listing URL, not a guessed slug. Change the requirements
+line to **Chrome 111+ · Firefox 140+**, record that URL here and in the README,
+and update the changelog release date. Store-managed updates preserve the existing
+settings schema. No account synchronization or telemetry is introduced.

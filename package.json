@@ -1,12 +1,13 @@
 {
   "name": "typoly",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "type": "module",
-  "description": "Spell check for people who prefer typos. A Chrome extension for deliberate misspellings in your writing and on webpages.",
+  "description": "Spell check for people who prefer typos. A browser extension for deliberate misspellings in your writing and on webpages.",
   "license": "MIT",
   "browserslist": [
-    "Chrome >= 111"
+    "Chrome >= 111",
+    "Firefox >= 140"
   ],
   "allowScripts": {
     "fsevents@2.3.3": true,
@@ -22,11 +23,18 @@
     "typecheck": "npm run generate:corpus && tsc --noEmit",
     "lint": "eslint .",
     "test": "npm run test:unit",
-    "test:unit": "npm run generate:corpus && vitest run --exclude test/chrome.integration.test.ts",
+    "test:unit": "npm run generate:corpus && vitest run --exclude \"test/*.integration.test.ts\"",
     "test:chrome": "npm run build && vitest run test/chrome.integration.test.ts",
     "validate": "npm run build && node scripts/validate-release.ts",
     "package": "npm run build && node scripts/package-extension.ts",
-    "check": "npm run generate:corpus && npm run typecheck && npm run lint && npm run test:unit && npm run build && node scripts/validate-release.ts && vitest run test/chrome.integration.test.ts && node scripts/package-extension.ts"
+    "check": "npm run typecheck && npm run lint && npm run test:unit && npm run validate && vitest run test/chrome.integration.test.ts && node scripts/package-extension.ts && npm run validate:firefox && vitest run test/firefox.integration.test.ts && node scripts/package-extension.ts --browser=firefox && npm run package:source",
+    "build:firefox": "npm run generate:corpus && node scripts/build.ts --browser=firefox",
+    "dev:firefox": "npm run build:firefox -- --watch",
+    "validate:firefox": "npm run build:firefox && node scripts/validate-release.ts --browser=firefox && web-ext lint --source-dir dist/firefox",
+    "package:firefox": "npm run validate:firefox && node scripts/package-extension.ts --browser=firefox",
+    "test:firefox": "npm run build:firefox && vitest run test/firefox.integration.test.ts",
+    "package:source": "node scripts/package-source.ts",
+    "build-for-amo": "npm run build:firefox"
   },
   "devDependencies": {
     "@preact/preset-vite": "2.10.6",
@@ -48,6 +56,7 @@
     "typescript": "6.0.3",
     "typescript-eslint": "8.69.0",
     "vite": "8.2.2",
-    "vitest": "4.1.11"
+    "vitest": "4.1.11",
+    "web-ext": "10.6.0"
   }
 }

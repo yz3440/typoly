@@ -1,6 +1,7 @@
 /** A controlled Docs protocol fixture, served at the real match-pattern origin
- * by request interception. It exercises Chrome worlds and native editing/undo;
- * it deliberately does not claim to emulate Google's private implementation.
+ * by request interception. It exercises browser worlds and native editing/undo;
+ * Preserved whitespace keeps native editing independent of HTML space collapsing.
+ * It deliberately does not claim to emulate Google's private implementation.
  */
 export function googleDocsMarkup(): string {
   return String.raw`<!doctype html><html><head><title>Docs fixture</title>
@@ -17,7 +18,7 @@ export function googleDocsMarkup(): string {
   <script>
     const frame = document.querySelector('iframe');
     const inner = frame.contentDocument;
-    inner.open(); inner.write('<body contenteditable="true" style="font:20px Arial"><b>work</b> people hello</body>'); inner.close();
+    inner.open(); inner.write('<body contenteditable="true" style="font:20px Arial;white-space:pre-wrap"><b>work</b> people hello</body>'); inner.close();
     const body = inner.body;
     const svg = document.querySelector('svg');
     const canvas = document.querySelector('canvas');

@@ -1,3 +1,4 @@
+import { browserBuild, parseBrowserTarget } from "./lib/browser-target.ts";
 import assert from "node:assert/strict";
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -6,7 +7,8 @@ import { fileURLToPath } from "node:url";
 import { unzipSync, zipSync } from "fflate";
 
 const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const extensionRoot = path.join(repositoryRoot, "dist", "extension");
+const browser = parseBrowserTarget();
+const { extensionRoot, archiveSuffix } = browserBuild(browser);
 const normalizedDate = new Date(2000, 0, 1, 0, 0, 0);
 const normalizedAttributes = 0o644 << 16;
 
@@ -50,7 +52,7 @@ async function verifyArchive(archive: Uint8Array, relativePaths: string[]): Prom
 
 const manifest = JSON.parse(await readFile(path.join(extensionRoot, "manifest.json"), "utf8")) as { version: string };
 assert.match(manifest.version, /^\d+\.\d+\.\d+$/u, "Invalid manifest version");
-const outputPath = path.join(repositoryRoot, "dist", `typoly-${manifest.version}.zip`);
+const outputPath = path.join(repositoryRoot, "dist", `typoly-${manifest.version}${archiveSuffix}.zip`);
 const relativePaths = (await listFiles(extensionRoot)).sort();
 assert(relativePaths.length > 0, "Extension directory is empty");
 const archive = await buildArchive(relativePaths);

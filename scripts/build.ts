@@ -4,12 +4,16 @@ import path from "node:path";
 import { clearInterval, clearTimeout, setInterval, setTimeout } from "node:timers";
 import { fileURLToPath } from "node:url";
 
-import { manifest } from "../src/manifest.ts";
+import { createManifest } from "../src/manifest.ts";
+import { browserBuild, parseBrowserTarget } from "./lib/browser-target.ts";
 
 type BuildTarget = "background" | "content" | "popup" | "google-docs";
 
 const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const extensionRoot = path.join(repositoryRoot, "dist", "extension");
+const browser = parseBrowserTarget();
+const buildConfig = browserBuild(browser);
+const { extensionRoot } = buildConfig;
+const manifest = createManifest(browser);
 const targetScript = fileURLToPath(new URL("./build-target.ts", import.meta.url));
 const sourceRoot = path.join(repositoryRoot, "src");
 const watch = process.argv.includes("--watch");
@@ -35,9 +39,9 @@ await cp(path.join(repositoryRoot, ".generated", "corpus.json.gz"), path.join(ex
 await writeFile(path.join(extensionRoot, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
 
 function startTarget(target: BuildTarget) {
-  const child = spawn(process.execPath, [targetScript, target], {
+  const child = spawn(process.execPath, [targetScript, target, `--browser=${browser}`], {
     cwd: repositoryRoot,
-    env: process.env,
+    env: { ...process.env, BROWSERSLIST: buildConfig.browserslist },
     stdio: "inherit",
   });
   activeChildren.add(child);
@@ -85,7 +89,7 @@ await buildTargets();
 if (!watch) {
   process.stdout.write(`Built ${path.relative(repositoryRoot, extensionRoot)}\n`);
 } else {
-  process.stdout.write("Watching src/ and rebuilding dist/extension/. Reload the unpacked extension after changes.\n");
+  process.stdout.write(`Watching src/ and rebuilding ${path.relative(repositoryRoot, extensionRoot)}. Reload the extension after changes.\n`);
   let debounceTimer: ReturnType<typeof setTimeout> | undefined;
   let rebuilding = false;
   let rebuildQueued = false;

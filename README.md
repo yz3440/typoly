@@ -4,7 +4,7 @@
 
 **Spell check for people who prefer typos.**
 
-Typoly is a Chrome extension that introduces deliberate misspellings into the
+Typoly is a browser extension that introduces deliberate misspellings into the
 text you write and the webpages you read. As you write, it underlines correctly
 spelled words and offers typos from a local dictionary. On webpages, it replaces
 words in visible content with misspellings.
@@ -47,12 +47,18 @@ complex rich-text editors. See [PRIVACY.md](PRIVACY.md) and
 
 ## Install locally
 
-Requires Chrome 111+ and Node.js 24 LTS.
+Requires Chrome 111+ or Firefox desktop 140+, and Node.js 24 LTS.
+The Firefox build is a release candidate; its store listing is not yet live.
 
 1. Run `npm ci` and `npm run build`.
 2. Open `chrome://extensions`, enable **Developer mode**, choose
    **Load unpacked**, and select `dist/extension/`.
 3. Reload any open Google Doc.
+
+For Firefox, run `npm run build:firefox`, open
+`about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on**, and
+select `dist/firefox/manifest.json`. Reload open Google Docs. Temporary installs
+last until Firefox exits. Safari and mobile browsers are not currently supported.
 
 See [CHANGELOG.md](CHANGELOG.md) for release history.
 
@@ -65,19 +71,37 @@ npm run dev              # Watch and rebuild
 npm test                 # Vitest/jsdom unit and component tests
 npm run test:chrome      # Real-Chrome MV3 integration tests
 npm run check            # Typecheck, lint, test, build, validate, package
-npm run package          # Deterministic versioned ZIP in dist/
+npm run package          # Deterministic Chrome ZIP in dist/
+npm run dev:firefox      # Watch the Firefox build
+npm run validate:firefox # Build and validate dist/firefox
+npm run package:firefox  # Deterministic Firefox ZIP in dist/
+npm run package:source   # Mozilla reviewer source archive
+npm run test:firefox     # Real Firefox integration tests
 ```
+
+Firefox integration tests require an installed browser:
+
+```sh
+PUPPETEER_FIREFOX_VERSION=stable_156.0 npx puppeteer browsers install firefox
+PUPPETEER_FIREFOX_VERSION=stable_156.0 npm run test:firefox
+```
+
+Alternatively set `TYPOLY_FIREFOX_EXECUTABLE` to an existing Firefox executable.
+Use the same environment variable when running `npm run check`. CI covers
+Firefox 140.0 and 156.0. See [RELEASE.md](RELEASE.md) for publishing gates and
+[REVIEWER.md](REVIEWER.md) for reproducible source builds.
 
 Source lives in `src/`, tests in `test/`, build tools in `scripts/`, and icons
 in `static/`. The pinned dictionary in `third_party/` and the original CRX in
 `archive/` are inputs to reproducibility checks, not caches. `.generated/`
-holds the compressed corpus; `dist/extension/` is the only folder to load
-unpacked, and `dist/typoly-2.0.0.zip` is the distributable, containing only
+holds the compressed corpus; `dist/extension/` is the Chrome folder to load
+unpacked, and `dist/typoly-2.1.0.zip` is the distributable, containing only
 runtime assets, the corpus, and license notices. `website/` holds the landing
 page and the README media.
 
 Preact and StyleX are compiled into static files at build time. The
-`background.js` service worker only updates the toolbar icon for a tab and
+`background.js` service worker (Chrome) or nonpersistent background script
+(Firefox) only updates the toolbar icon for a tab and
 keeps no state. Node and the toolchain never run for extension users.
 
 The canonical [privacy policy](https://www.yufengzhao.com/projects/typoly#privacy-policy)

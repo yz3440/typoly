@@ -7,10 +7,15 @@ import stylex from "@stylexjs/unplugin";
 import { build } from "vite";
 import type { Plugin } from "vite";
 
-import { manifest } from "../src/manifest.ts";
+import { createManifest } from "../src/manifest.ts";
+import { browserBuild, parseBrowserTarget } from "./lib/browser-target.ts";
 
 const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const extensionRoot = path.join(repositoryRoot, "dist", "extension");
+const browser = parseBrowserTarget();
+const buildConfig = browserBuild(browser);
+const { extensionRoot } = buildConfig;
+const manifest = createManifest(browser);
+process.env.BROWSERSLIST = buildConfig.browserslist;
 const target = process.argv[2];
 
 if (target !== "background" && target !== "content" && target !== "popup" && target !== "google-docs") {
@@ -22,7 +27,7 @@ if (target !== "background" && target !== "content" && target !== "popup" && tar
 // staging directory before publishing its disjoint files to the extension.
 // This prevents concurrent builds from sharing output while the process
 // boundary isolates StyleX's collected rules for popup and content targets.
-const stagingRoot = path.join(repositoryRoot, "dist", `.typoly-${target}-${process.pid}`);
+const stagingRoot = path.join(repositoryRoot, "dist", `.typoly-${browser}-${target}-${process.pid}`);
 
 const stylexPlugin = () => stylex.vite({
   dev: false,
@@ -124,7 +129,8 @@ try {
       build: {
         outDir: stagingRoot,
         emptyOutDir: true,
-        target: "chrome111",
+        target: buildConfig.target,
+        cssTarget: buildConfig.target,
         sourcemap: false,
         minify: true,
         modulePreload: false,
@@ -147,7 +153,8 @@ try {
       build: {
         outDir: stagingRoot,
         emptyOutDir: true,
-        target: "chrome111",
+        target: buildConfig.target,
+        cssTarget: buildConfig.target,
         sourcemap: false,
         minify: true,
         cssCodeSplit: false,
@@ -173,7 +180,8 @@ try {
       build: {
         outDir: stagingRoot,
         emptyOutDir: true,
-        target: "chrome111",
+        target: buildConfig.target,
+        cssTarget: buildConfig.target,
         sourcemap: false,
         minify: true,
         lib: {
