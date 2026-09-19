@@ -1,272 +1,446 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Typoly — Spell check for people who prefer typos</title>
-  <meta name="description" content="Typoly is a Chrome extension that introduces deliberate misspellings into the text you write and the webpages you read. Everything runs locally.">
-  <meta property="og:title" content="Typoly">
-  <meta property="og:description" content="Spell check for people who prefer typos.">
-  <meta property="og:type" content="website">
-  <style>
-    :root {
-      color-scheme: light;
-      /* Popup tokens (src/popup/popup-app.tsx, src/popup/styles.css) */
-      --ink: #0a0a0a;
-      --ink-strong: #111;
-      --secondary: #525252;
-      --muted: #737373;
-      --rule: #d4d4d4;
-      --rule-soft: #e5e5e5;
-      --primary-hover: #2b2b2b;
-      --pad: 12px;
-      --inset: 4px;
-      --t: 90ms;
-      /* Scaled one step for a full page */
-      --text: 13px;
-      --meta: 12px;
-      --title: 20px;
-      --lh: 1.4;
-      --button-h: 32px;
-      --column: 640px;
-    }
-    * { box-sizing: border-box; }
-    html, body { margin: 0; background: #fff; }
-    body {
-      font-family: Arial, Helvetica, sans-serif;
-      font-synthesis: none;
-      font-size: var(--text);
-      line-height: var(--lh);
-      color: var(--ink);
-      padding-inline: var(--pad);
-    }
-    main, footer { width: 100%; max-width: var(--column); margin: 0 auto; }
-    main { padding-block: 48px 40px; }
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Typoly — Spell check for people who prefer typos</title>
+    <meta
+      name="description"
+      content="Typoly is a Chrome extension that introduces deliberate misspellings into the text you write and the webpages you read. Everything runs locally."
+    />
+    <meta property="og:title" content="Typoly" />
+    <meta
+      property="og:description"
+      content="Spell check for people who prefer typos."
+    />
+    <meta property="og:type" content="website" />
+    <style>
+      :root {
+        color-scheme: light;
+        /* Popup tokens (src/popup/popup-app.tsx, src/popup/styles.css) */
+        --ink: #0a0a0a;
+        --ink-strong: #111;
+        --secondary: #525252;
+        --muted: #737373;
+        --rule: #d4d4d4;
+        --rule-soft: #e5e5e5;
+        --primary-hover: #2b2b2b;
+        --pad: 12px;
+        --inset: 4px;
+        --t: 90ms;
+        /* Scaled one step for a full page */
+        --text: 13px;
+        --meta: 12px;
+        --title: 20px;
+        --lh: 1.4;
+        --button-h: 32px;
+        --column: 640px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        background: #fff;
+      }
+      body {
+        font-family: Arial, Helvetica, sans-serif;
+        font-synthesis: none;
+        font-size: var(--text);
+        line-height: var(--lh);
+        color: var(--ink);
+        padding-inline: var(--pad);
+      }
+      main,
+      footer {
+        width: 100%;
+        max-width: var(--column);
+        margin: 0 auto;
+      }
+      main {
+        padding-block: 48px 40px;
+      }
 
-    .hero {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      margin-bottom: 40px;
-    }
-    .logo {
-      display: block;
-      width: clamp(160px, 45vw, 220px);
-      height: auto;
-      margin-bottom: 24px;
-    }
-    .tagline {
-      margin: 0 0 8px;
-      font-size: var(--title);
-      font-weight: 700;
-      line-height: 1.2;
-    }
-    .lede {
-      margin: 0 0 20px;
-      max-width: 480px;
-      color: var(--secondary);
-    }
-    .meta {
-      margin: 8px 0 0;
-      font-size: var(--meta);
-      color: var(--muted);
-    }
+      .hero {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        margin-bottom: 40px;
+      }
+      .logo {
+        display: block;
+        width: clamp(160px, 45vw, 220px);
+        height: auto;
+        margin-bottom: 24px;
+      }
+      .tagline {
+        margin: 0 0 8px;
+        font-size: var(--title);
+        font-weight: 700;
+        line-height: 1.2;
+      }
+      .lede {
+        margin: 0 0 20px;
+        max-width: 480px;
+        color: var(--secondary);
+      }
+      .meta {
+        margin: 8px 0 0;
+        font-size: var(--meta);
+        color: var(--muted);
+      }
 
-    .install {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-height: var(--button-h);
-      padding: 4px 12px;
-      border: 1px solid var(--ink-strong);
-      background: var(--ink-strong);
-      color: #fff;
-      font-size: var(--meta);
-      line-height: 1.3;
-      text-decoration: none;
-      text-align: center;
-      transition: background-color var(--t);
-    }
-    .install:hover { background: var(--primary-hover); }
-    .install:focus-visible { outline: 2px solid var(--ink-strong); outline-offset: 2px; }
+      .install {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: var(--button-h);
+        padding: 4px 12px;
+        border: 1px solid var(--ink-strong);
+        background: var(--ink-strong);
+        color: #fff;
+        font-size: var(--meta);
+        line-height: 1.3;
+        text-decoration: none;
+        text-align: center;
+        transition: background-color var(--t);
+      }
+      .install:hover {
+        background: var(--primary-hover);
+      }
+      .install:focus-visible {
+        outline: 2px solid var(--ink-strong);
+        outline-offset: 2px;
+      }
 
-    .group {
-      border-top: 1px solid var(--rule);
-      border-bottom: 1px solid var(--rule);
-    }
-    .group + .group { margin-top: 12px; }
-    .group-heading {
-      margin: 0;
-      padding: 6px var(--inset) 2px;
-      font-size: var(--meta);
-      font-weight: 700;
-      line-height: 16px;
-    }
-    .group-text {
-      margin: 0;
-      padding: 2px var(--inset) 10px;
-      color: var(--secondary);
-    }
+      .group {
+        border-top: 1px solid var(--rule);
+        border-bottom: 1px solid var(--rule);
+      }
+      .group + .group {
+        margin-top: 12px;
+      }
+      .group-heading {
+        margin: 0;
+        padding: 6px var(--inset) 2px;
+        font-size: var(--meta);
+        font-weight: 700;
+        line-height: 16px;
+      }
+      .group-text {
+        margin: 0;
+        padding: 2px var(--inset) 10px;
+        color: var(--secondary);
+      }
 
-    .media {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-      padding: 10px var(--inset) 12px;
-      border-top: 1px solid var(--rule-soft);
-    }
-    .media--stack { grid-template-columns: 1fr; }
-    .media figure { margin: 0; }
-    .media img {
-      display: block;
-      width: 100%;
-      height: auto;
-      border: 1px solid var(--rule-soft);
-    }
-    .media figcaption {
-      margin-top: 6px;
-      font-size: var(--meta);
-      color: var(--muted);
-    }
+      .media {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        padding: 10px var(--inset) 12px;
+        border-top: 1px solid var(--rule-soft);
+      }
+      .media--stack {
+        grid-template-columns: 1fr;
+      }
+      .media figure {
+        margin: 0;
+      }
+      .media img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border: 1px solid var(--rule-soft);
+      }
+      .media figcaption {
+        margin-top: 6px;
+        font-size: var(--meta);
+        color: var(--muted);
+      }
 
-    .note {
-      margin: 24px 0 0;
-      padding: 0 var(--inset);
-      font-size: var(--meta);
-      color: var(--secondary);
-    }
+      .note {
+        margin: 24px 0 0;
+        padding: 0 var(--inset);
+        font-size: var(--meta);
+        color: var(--secondary);
+      }
 
-    footer {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px 16px;
-      padding: 12px var(--inset) 24px;
-      border-top: 1px solid var(--rule);
-      font-size: var(--meta);
-      color: var(--muted);
-    }
-    footer a { color: inherit; text-decoration: none; transition: color var(--t); }
-    footer a:hover { color: var(--ink-strong); text-decoration: underline; }
-    footer a:focus-visible { outline: 2px solid var(--ink-strong); outline-offset: 2px; }
+      footer {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 16px;
+        padding: 12px var(--inset) 24px;
+        border-top: 1px solid var(--rule);
+        font-size: var(--meta);
+        color: var(--muted);
+      }
+      footer a {
+        color: inherit;
+        text-decoration: none;
+        transition: color var(--t);
+      }
+      footer a:hover {
+        color: var(--ink-strong);
+        text-decoration: underline;
+      }
+      footer a:focus-visible {
+        outline: 2px solid var(--ink-strong);
+        outline-offset: 2px;
+      }
 
-    @media (max-width: 480px) {
-      main { padding-block: 32px 24px; }
-      .media { grid-template-columns: 1fr; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { transition-duration: 0ms !important; }
-    }
-  </style>
-</head>
-<body>
-  <main>
-    <header class="hero">
-      <svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 276 276" role="img" aria-labelledby="logo-title">
-        <title id="logo-title">Typoly</title>
-        <defs>
-          <radialGradient id="radial-depth" cx="42%" cy="36%" r="76%">
-            <stop offset="0" stop-color="#4a4a4a"/>
-            <stop offset=".48" stop-color="#222"/>
-            <stop offset="1" stop-color="#080808"/>
-          </radialGradient>
-          <mask id="logo-silhouette" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="20" y="20" width="236" height="236">
-            <rect x="20" y="20" width="236" height="236" fill="#000"/>
-            <g fill="#fff">
-              <circle cx="138" cy="138" r="88"/>
-              <rect x="134" y="24" width="8" height="40" transform="rotate(45 138 138)"/>
-              <rect x="129" y="16" width="18" height="18" transform="rotate(45 138 138)"/>
-              <rect x="134" y="24" width="8" height="40" transform="rotate(135 138 138)"/>
-              <rect x="129" y="16" width="18" height="18" transform="rotate(135 138 138)"/>
-              <rect x="134" y="24" width="8" height="40" transform="rotate(225 138 138)"/>
-              <rect x="129" y="16" width="18" height="18" transform="rotate(225 138 138)"/>
-              <rect x="134" y="24" width="8" height="40" transform="rotate(315 138 138)"/>
-              <rect x="129" y="16" width="18" height="18" transform="rotate(315 138 138)"/>
+      @media (max-width: 480px) {
+        main {
+          padding-block: 32px 24px;
+        }
+        .media {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          transition-duration: 0ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header class="hero">
+        <svg
+          class="logo"
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 276 276"
+          role="img"
+          aria-labelledby="logo-title"
+        >
+          <title id="logo-title">Typoly</title>
+          <defs>
+            <radialGradient id="radial-depth" cx="42%" cy="36%" r="76%">
+              <stop offset="0" stop-color="#4a4a4a" />
+              <stop offset=".48" stop-color="#222" />
+              <stop offset="1" stop-color="#080808" />
+            </radialGradient>
+            <mask
+              id="logo-silhouette"
+              maskUnits="userSpaceOnUse"
+              maskContentUnits="userSpaceOnUse"
+              x="20"
+              y="20"
+              width="236"
+              height="236"
+            >
+              <rect x="20" y="20" width="236" height="236" fill="#000" />
+              <g fill="#fff">
+                <circle cx="138" cy="138" r="88" />
+                <rect
+                  x="134"
+                  y="24"
+                  width="8"
+                  height="40"
+                  transform="rotate(45 138 138)"
+                />
+                <rect
+                  x="129"
+                  y="16"
+                  width="18"
+                  height="18"
+                  transform="rotate(45 138 138)"
+                />
+                <rect
+                  x="134"
+                  y="24"
+                  width="8"
+                  height="40"
+                  transform="rotate(135 138 138)"
+                />
+                <rect
+                  x="129"
+                  y="16"
+                  width="18"
+                  height="18"
+                  transform="rotate(135 138 138)"
+                />
+                <rect
+                  x="134"
+                  y="24"
+                  width="8"
+                  height="40"
+                  transform="rotate(225 138 138)"
+                />
+                <rect
+                  x="129"
+                  y="16"
+                  width="18"
+                  height="18"
+                  transform="rotate(225 138 138)"
+                />
+                <rect
+                  x="134"
+                  y="24"
+                  width="8"
+                  height="40"
+                  transform="rotate(315 138 138)"
+                />
+                <rect
+                  x="129"
+                  y="16"
+                  width="18"
+                  height="18"
+                  transform="rotate(315 138 138)"
+                />
+              </g>
+              <g fill="#000">
+                <rect x="131" y="43" width="14" height="14" />
+                <rect x="219" y="131" width="14" height="14" />
+                <rect x="131" y="219" width="14" height="14" />
+                <rect x="43" y="131" width="14" height="14" />
+              </g>
+            </mask>
+          </defs>
+          <g transform="translate(138 138) scale(1.49) translate(-138 -138)">
+            <rect
+              x="20"
+              y="20"
+              width="236"
+              height="236"
+              fill="url(#radial-depth)"
+              mask="url(#logo-silhouette)"
+            />
+            <g
+              fill="#fff"
+              font-family="Arial, Helvetica, sans-serif"
+              font-size="48"
+              font-weight="700"
+              letter-spacing="-2"
+            >
+              <text x="67.3" y="145">ty</text>
+              <text x="145.33" y="145">oly</text>
             </g>
-            <g fill="#000">
-              <rect x="131" y="43" width="14" height="14"/>
-              <rect x="219" y="131" width="14" height="14"/>
-              <rect x="131" y="219" width="14" height="14"/>
-              <rect x="43" y="131" width="14" height="14"/>
+            <g transform="rotate(7 127.38 149.01)">
+              <rect
+                x="109.24"
+                y="125.55"
+                width="33.28"
+                height="46.92"
+                fill="#fff"
+              />
+              <text
+                x="111.98"
+                y="157"
+                fill="#111"
+                font-family="Arial, Helvetica, sans-serif"
+                font-size="48"
+                font-weight="700"
+                letter-spacing="-2"
+              >
+                p
+              </text>
             </g>
-          </mask>
-        </defs>
-        <g transform="translate(138 138) scale(1.49) translate(-138 -138)">
-          <rect x="20" y="20" width="236" height="236" fill="url(#radial-depth)" mask="url(#logo-silhouette)"/>
-          <g fill="#fff" font-family="Arial, Helvetica, sans-serif" font-size="48" font-weight="700" letter-spacing="-2">
-            <text x="67.3" y="145">ty</text>
-            <text x="145.33" y="145">oly</text>
           </g>
-          <g transform="rotate(7 127.38 149.01)">
-            <rect x="109.24" y="125.55" width="33.28" height="46.92" fill="#fff"/>
-            <text x="111.98" y="157" fill="#111" font-family="Arial, Helvetica, sans-serif" font-size="48" font-weight="700" letter-spacing="-2">p</text>
-          </g>
-        </g>
-      </svg>
+        </svg>
 
-      <h1 class="tagline">Spell check for people who prefer typos.</h1>
+        <h1 class="tagline">Spell check for people who prefer typos.</h1>
 
-      <p class="lede">
-        Typoly is a Chrome extension that introduces deliberate misspellings into
-        the text you write and the webpages you read.
+        <p class="lede">
+          Typoly is a Chrome extension that introduces deliberate misspellings
+          into the text you write and the webpages you read.
+        </p>
+
+        <a
+          class="install"
+          href="https://chromewebstore.google.com/detail/typoly/nnnmffmjeijfaklckaaalljcafllecaj"
+          id="install-link"
+          >Install from Google Chrome Extension Store</a
+        >
+        <p class="meta">Requires Chrome 111 or newer.</p>
+      </header>
+
+      <section class="group" aria-labelledby="writing-assist-title">
+        <h2 class="group-heading" id="writing-assist-title">Writing Assist</h2>
+        <p class="group-text">
+          Underlines eligible words as you type in text fields and Google Docs
+          and offers misspelled alternatives. Nothing changes unless you pick
+          one.
+        </p>
+        <div class="media">
+          <figure>
+            <img
+              src="assets/typoly-writing-suggestion.gif"
+              width="640"
+              height="640"
+              loading="lazy"
+              decoding="async"
+              alt="Typoly suggesting a misspelling for a word in a Google Doc"
+            />
+            <figcaption>Choosing a typo</figcaption>
+          </figure>
+          <figure>
+            <img
+              src="assets/typoly-vs-google-doc.gif"
+              width="640"
+              height="640"
+              loading="lazy"
+              decoding="async"
+              alt="Alternating between Typoly's misspelling suggestions and Google Docs' spelling corrections"
+            />
+            <figcaption>Typoly and Google Docs, back and forth</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="group" aria-labelledby="content-optimization-title">
+        <h2 class="group-heading" id="content-optimization-title">
+          Content Optimization
+        </h2>
+        <p class="group-text">
+          Replaces words in the visible text of pages you read, in your browser
+          only. Restore the original at any time.
+        </p>
+        <div class="media media--stack">
+          <figure>
+            <img
+              src="assets/typoly-nyt.png"
+              width="1600"
+              height="1001"
+              loading="lazy"
+              decoding="async"
+              alt="The New York Times homepage with Typoly misspellings"
+            />
+            <figcaption>The New York Times</figcaption>
+          </figure>
+          <figure>
+            <img
+              src="assets/typoly-wikipedia.png"
+              width="1600"
+              height="1001"
+              loading="lazy"
+              decoding="async"
+              alt="Wikipedia main page with Typoly misspellings"
+            />
+            <figcaption>Wikipedia</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <p class="note">
+        Everything runs locally with a packaged dictionary. No language model,
+        account, network requests, or analytics.
       </p>
+    </main>
 
-      <!-- TODO: replace href with the Chrome Web Store listing URL. -->
-      <a class="install" href="#" id="install-link">Install from Google Chrome Extension Store</a>
-      <p class="meta">Requires Chrome 111 or newer.</p>
-    </header>
-
-    <section class="group" aria-labelledby="writing-assist-title">
-      <h2 class="group-heading" id="writing-assist-title">Writing Assist</h2>
-      <p class="group-text">
-        Underlines eligible words as you type in text fields and Google Docs and
-        offers misspelled alternatives. Nothing changes unless you pick one.
-      </p>
-      <div class="media">
-        <figure>
-          <img src="assets/typoly-writing-suggestion.gif" width="640" height="640" loading="lazy" decoding="async"
-               alt="Typoly suggesting a misspelling for a word in a Google Doc">
-          <figcaption>Choosing a typo</figcaption>
-        </figure>
-        <figure>
-          <img src="assets/typoly-vs-google-doc.gif" width="640" height="640" loading="lazy" decoding="async"
-               alt="Alternating between Typoly's misspelling suggestions and Google Docs' spelling corrections">
-          <figcaption>Typoly and Google Docs, back and forth</figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <section class="group" aria-labelledby="content-optimization-title">
-      <h2 class="group-heading" id="content-optimization-title">Content Optimization</h2>
-      <p class="group-text">
-        Replaces words in the visible text of pages you read, in your browser
-        only. Restore the original at any time.
-      </p>
-      <div class="media media--stack">
-        <figure>
-          <img src="assets/typoly-nyt.png" width="1600" height="1001" loading="lazy" decoding="async"
-               alt="The New York Times homepage with Typoly misspellings">
-          <figcaption>The New York Times</figcaption>
-        </figure>
-        <figure>
-          <img src="assets/typoly-wikipedia.png" width="1600" height="1001" loading="lazy" decoding="async"
-               alt="Wikipedia main page with Typoly misspellings">
-          <figcaption>Wikipedia</figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <p class="note">
-      Everything runs locally with a packaged dictionary. No language model,
-      account, network requests, or analytics.
-    </p>
-  </main>
-
-  <footer>
-    <a href="https://github.com/yz3440/typoly">GitHub</a>
-    <a href="https://www.yufengzhao.com/projects/typoly#privacy-policy">Privacy policy</a>
-    <a href="https://github.com/yz3440/typoly/blob/main/LICENSE">MIT License</a>
-    <span>© 2026 Yufeng Zhao</span>
-  </footer>
-</body>
+    <footer>
+      <a href="https://github.com/yz3440/typoly">GitHub</a>
+      <a href="https://www.yufengzhao.com/projects/typoly#privacy-policy"
+        >Privacy policy</a
+      >
+      <a href="https://github.com/yz3440/typoly/blob/main/LICENSE"
+        >MIT License</a
+      >
+      <span>© 2026 Yufeng Zhao</span>
+    </footer>
+  </body>
 </html>
