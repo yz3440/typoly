@@ -33,9 +33,9 @@ in your browser only, and can restore the original at any time. On by default.
 
 | ![The New York Times homepage with Typoly misspellings](website/assets/typoly-nyt.png) |
 | :---: |
-| The New York Times |
+| The New York Times · Captured September 15, 2026 |
 | ![Wikipedia main page with Typoly misspellings](website/assets/typoly-wikipedia.png) |
-| Wikipedia |
+| Wikipedia · Captured September 15, 2026 |
 
 Each feature has its own intensity, and site exclusions apply to both.
 
