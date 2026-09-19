@@ -75,7 +75,9 @@ export function parseDocsRequest(detail: unknown): DocsRequestMessage | null {
   if (request.kind === "select" && isDocsSelection(request.selection)) return value as unknown as DocsRequestMessage;
   if (request.kind !== "replace" || !offset(request.start) || !offset(request.end) || request.start >= request.end
     || typeof request.original !== "string" || typeof request.replacement !== "string"
-    || !/^[A-Za-z]{1,100}$/u.test(request.original) || !/^[A-Za-z]{1,100}$/u.test(request.replacement)
+    || request.original.length > 100 || request.replacement.length > 100
+    || !/^(?:\p{Script=Latin}\p{M}*)+$/u.test(request.original)
+    || !/^(?:\p{Script=Latin}\p{M}*)+$/u.test(request.replacement)
     || request.end - request.start !== request.original.length) return null;
   return value as unknown as DocsRequestMessage;
 }

@@ -10,12 +10,13 @@ import { messages } from "../src/shared/types.ts";
 import type { PageState, Settings } from "../src/shared/types.ts";
 import { fixtureServer, originalText } from "./helpers/browser-fixtures.ts";
 import { googleDocsMarkup } from "./helpers/google-docs.ts";
+import { verifyLanguagePacks } from "./helpers/languages.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const uuid = "93797536-10e4-4d70-aeaa-1a01da82b109";
 const popupUrl = `moz-extension://${uuid}/popup.html`;
 const settings: Settings = {
-  schemaVersion: 3, enabled: true, intensity: 100, writingIntensity: 100,
+  schemaVersion: 4, languages: ["en"], enabled: true, intensity: 100, writingIntensity: 100,
   writingSuggestions: true, excludedHosts: [],
 };
 
@@ -192,6 +193,21 @@ test("Firefox package rewrites pages, persists settings, edits fields, and answe
     await saveSettings(reopened, settings);
     await page.waitForFunction((original) => document.querySelector("#target")?.textContent !== original, {}, originalText);
     expect(errors).toEqual([]);
+  } finally {
+    await browser?.close();
+    await new Promise<void>((resolve) => fixture.server.close(() => resolve()));
+  }
+});
+
+test("Firefox supports simultaneous French and Spanish packs and popup persistence", { timeout: 60_000 }, async () => {
+  const fixture = await fixtureServer();
+  let browser: Browser | undefined;
+  try {
+    browser = await launchFirefox();
+    const control = await controlPage(browser);
+    const page = await browser.newPage();
+    await page.goto(`http://127.0.0.1:${fixture.port}/languages`);
+    await verifyLanguagePacks(page, control, () => navigatePopup(control));
   } finally {
     await browser?.close();
     await new Promise<void>((resolve) => fixture.server.close(() => resolve()));

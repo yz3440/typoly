@@ -1,4 +1,6 @@
 import { extensionApi, sendRuntimeMessage } from "../shared/browser.ts";
+import { languagesEqual } from "../shared/languages.ts";
+import type { Language } from "../shared/languages.ts";
 import {
   canonicalizeHost,
   DEFAULT_SETTINGS,
@@ -17,7 +19,7 @@ import type {
   PageState,
   Settings,
 } from "../shared/types.ts";
-import { loadPackagedCorpus } from "./corpus-loader.ts";
+import { createLanguageCorpusLoader } from "./corpus-loader.ts";
 import { DomController } from "./dom-controller.ts";
 import type { DomControllerOptions } from "./dom-controller.ts";
 import { EditableController } from "./editable-controller.ts";
@@ -40,7 +42,7 @@ export interface BootstrapOptions {
   settings?: Settings;
   storageArea?: Pick<chrome.storage.StorageArea, "get" | "set">;
   corpus?: CompactCorpus | CorpusIndex | LegacyCorpus;
-  corpusLoader?: () => Promise<CompactCorpus>;
+  corpusLoader?: (languages: readonly Language[]) => Promise<CompactCorpus>;
   rng?: () => number;
   schedule?: DomControllerOptions["schedule"];
   MutationObserver?: typeof MutationObserver;
@@ -98,6 +100,10 @@ export function bootstrap(options: BootstrapOptions = {}): Promise<ContentRuntim
   let settingsResolved = false;
   let pendingPageAction: "restore" | "reapply" | null = null;
   let corpusPromise: Promise<CompactCorpus> | null = null;
+  const loadCorpus = options.corpusLoader ?? createLanguageCorpusLoader();
+  let currentSettings = normalizeSettings(options.settings);
+  let corpusGeneration = 0;
+  let switchingLanguages = false;
   let lastReportedActionState: ActionVisualState | null = null;
   let resolveReady: (controller: DomController | null) => void = () => undefined;
   const controllerReady = new Promise<DomController | null>((resolve) => { resolveReady = resolve; });
@@ -135,16 +141,20 @@ export function bootstrap(options: BootstrapOptions = {}): Promise<ContentRuntim
     }
   };
   const ensureCorpus = (): void => {
-    if ((!controller?.needsCorpus() && !editableController?.needsCorpus() && !googleDocsController?.needsCorpus()) || destroyed) return;
-    corpusPromise ??= (options.corpusLoader ?? loadPackagedCorpus)();
+    if (switchingLanguages || corpusPromise || currentSettings.languages.length === 0
+      || (!controller?.needsCorpus() && !editableController?.needsCorpus() && !googleDocsController?.needsCorpus()) || destroyed) return;
+    const generation = corpusGeneration;
+    corpusPromise = loadCorpus(currentSettings.languages);
     void corpusPromise.then((corpus) => {
-      if (!destroyed) {
+      if (!destroyed && generation === corpusGeneration) {
+        corpusPromise = null;
         controller?.setCorpus(corpus);
         editableController?.setCorpus(corpus);
         googleDocsController?.setCorpus(corpus);
         reportActionState();
       }
     }, () => {
+      if (generation !== corpusGeneration || destroyed) return;
       corpusPromise = null;
       if (!destroyed) {
         controller?.markCorpusUnavailable();
@@ -177,12 +187,22 @@ export function bootstrap(options: BootstrapOptions = {}): Promise<ContentRuntim
 
   const storageListener = (changes: Record<string, chrome.storage.StorageChange>, areaName: string): void => {
     if (!isRelevantSettingsChange(changes, areaName)) return;
-    const next = changes[SETTINGS_KEY]?.newValue;
+    const next = normalizeSettings(changes[SETTINGS_KEY]?.newValue);
     void controllerReady.then((readyController) => {
       if (!destroyed) {
+        switchingLanguages = !languagesEqual(currentSettings.languages, next.languages);
+        currentSettings = next;
+        if (switchingLanguages) {
+          corpusGeneration += 1;
+          corpusPromise = null;
+          readyController?.clearCorpus();
+          editableController?.clearCorpus();
+          googleDocsController?.clearCorpus();
+        }
         readyController?.updateSettings(next);
         editableController?.updateSettings(next);
         googleDocsController?.updateSettings(next);
+        switchingLanguages = false;
         ensureCorpus();
         reportActionState();
       }
@@ -206,6 +226,7 @@ export function bootstrap(options: BootstrapOptions = {}): Promise<ContentRuntim
         }
       }
       if (!destroyed) {
+        currentSettings = normalizeSettings(initialSettings);
         controller = new DomController({
           document: documentObject,
           window: windowObject,

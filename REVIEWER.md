@@ -18,7 +18,13 @@ The resulting `dist/firefox/` contains the exact runtime files submitted to
 Mozilla; `dist/typoly-2.1.0-firefox.zip` is the upload archive. Compare unzipped
 files before Mozilla signing (store-generated signature files are not build
 outputs). Builds do not embed timestamps, absolute paths, or downloaded code.
-The dictionary input is included in `third_party/`; generation is local.
+The dictionary inputs are included in `third_party/`; generation is local.
+English uses MIT-licensed `typos-dict`. French and Spanish use explicitly selected
+LibreOffice 26.2.5.2 autocorrection pairs under MPL-2.0. Their corresponding data
+sources, selected CSVs, license, and attribution ship in the extension under
+`sources/libreoffice-autocorr/`. These source files are not web accessible.
+See `CORPUS.md` and `third_party/libreoffice-autocorr-26.2.5.2/SOURCE.md` for hashes
+and the reproducible filtering recipe. No runtime dictionary downloads occur.
 
 `npm run package` builds the Chrome variant. It shares all feature code, with
 browser-specific manifests and JavaScript/CSS compilation targets.
@@ -48,6 +54,12 @@ For manual inspection, open `about:debugging#/runtime/this-firefox`, choose
 page, open Typoly's toolbar popup. Content Optimization is on by default.
 Enable **Suggest Spellings** to try Writing Assist in a text field. The slider
 at 100% makes eligible words easy to find, such as “work people hello”.
+
+Check **Français** and **Español** under **Languages**, then try “bibliothèque
+aplicación” on a page and in a text field. Both languages can be active together.
+Uncheck a language to restore its page replacements; uncheck all to suspend both
+features. Reload the popup to verify persistence. User-accepted writing edits
+remain unchanged. Existing settings migrate to schema 4 with only English selected.
 
 ## Google Docs bridge
 

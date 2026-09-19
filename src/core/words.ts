@@ -1,4 +1,4 @@
-const ASCII_WORD = /[A-Za-z]+/g;
+const LATIN_WORD = /(?:\p{Script=Latin}\p{M}*)+/gu;
 const WORD_PART = /[\p{L}\p{M}\p{N}\p{Pc}]/u;
 const APOSTROPHES = new Set(["'", "\u2019"]);
 
@@ -44,7 +44,7 @@ function isInsideLargerToken(text: string, start: number, end: number): boolean 
 function detectCase(word: string): WordCase | null {
   if (word === word.toLowerCase()) return "lower";
   if (word === word.toUpperCase()) return "upper";
-  if (/^[A-Z][a-z]+$/.test(word)) return "title";
+  if (/^\p{Lu}\p{M}*(?:\p{Ll}\p{M}*)+$/u.test(word)) return "title";
   return null;
 }
 
@@ -55,13 +55,13 @@ export function applyWordCase(candidate: string, style: WordCase): string {
 }
 
 export function* findEligibleWords(text: string): Generator<EligibleWord, void> {
-  for (const match of text.matchAll(ASCII_WORD)) {
+  for (const match of text.matchAll(LATIN_WORD)) {
     const original = match[0];
     const start = match.index;
     const end = start + original.length;
     if (isInsideLargerToken(text, start, end)) continue;
     const caseStyle = detectCase(original);
     if (!caseStyle) continue;
-    yield { start, end, original, source: original.toLowerCase(), caseStyle };
+    yield { start, end, original, source: original.normalize("NFC").toLowerCase(), caseStyle };
   }
 }

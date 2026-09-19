@@ -1,4 +1,5 @@
 import { transformText } from "../core/transformer.ts";
+import { languagesEqual } from "../shared/languages.ts";
 import { canonicalizeHost, isHostExcluded, normalizeSettings, settingsEqual } from "../shared/settings.ts";
 import type { CompactCorpus, CorpusIndex, LegacyCorpus, PageState, Settings } from "../shared/types.ts";
 import { DOCS_EDITOR_SELECTOR, isGoogleDocs } from "./google-docs-protocol.ts";
@@ -123,6 +124,13 @@ export class DomController {
     return this.getPageState();
   }
 
+  clearCorpus(): void {
+    this.stopAndRestore();
+    this.corpus = null;
+    this.corpusError = undefined;
+    if (this.started && this.shouldRun()) this.startOrAwaitCorpus();
+  }
+
   markCorpusUnavailable(): PageState {
     this.cancelScan();
     this.corpusError = "corpus-unavailable";
@@ -138,6 +146,7 @@ export class DomController {
     const next = normalizeSettings(value);
     if (settingsEqual(this.settings, next)) return this.getPageState();
     const transformSettingsChanged = this.settings.enabled !== next.enabled
+      || !languagesEqual(this.settings.languages, next.languages)
       || this.settings.intensity !== next.intensity
       || this.settings.excludedHosts.length !== next.excludedHosts.length
       || this.settings.excludedHosts.some((host, index) => host !== next.excludedHosts[index]);
@@ -172,6 +181,7 @@ export class DomController {
 
   shouldRun(): boolean {
     return this.settings.enabled
+      && this.settings.languages.length > 0
       && this.settings.intensity > 0
       && !isHostExcluded(this.settings, this.hostname)
       && !this.manualPaused;
@@ -202,6 +212,7 @@ export class DomController {
   private inactiveReason(): string | undefined {
     if (this.manualPaused) return "manual-restore";
     if (!this.settings.enabled) return "disabled";
+    if (this.settings.languages.length === 0) return "no-languages";
     if (this.settings.intensity <= 0) return "zero-intensity";
     if (isHostExcluded(this.settings, this.hostname)) return "excluded-host";
     return this.corpusError;

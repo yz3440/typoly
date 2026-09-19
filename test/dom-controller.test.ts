@@ -9,7 +9,7 @@ const CORPUS: LegacyCorpus = [
   ["work", 2, [["wrok", 1], ["wrk", 1]]],
 ];
 const enabled = (overrides: Partial<Settings> = {}): Settings => ({
-  schemaVersion: 3, enabled: true, intensity: 100, writingIntensity: 100, excludedHosts: [], writingSuggestions: false, ...overrides,
+  schemaVersion: 4, languages: ["en"], enabled: true, intensity: 100, writingIntensity: 100, excludedHosts: [], writingSuggestions: false, ...overrides,
 });
 
 function controller(html: string, extra: Partial<ConstructorParameters<typeof DomController>[0]> = {}) {

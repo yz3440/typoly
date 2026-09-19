@@ -10,6 +10,19 @@ import {
 } from "../src/shared/settings.ts";
 
 describe("settings", () => {
+  it("migrates schema 3 to English without changing either intensity", () => {
+    expect(normalizeSettings({ schemaVersion: 3, intensity: 25, writingIntensity: 80 }))
+      .toMatchObject({ schemaVersion: 4, languages: ["en"], intensity: 25, writingIntensity: 80 });
+    expect(normalizeSettings({ languages: ["es", "fr", "es", "unknown", 5] }).languages).toEqual(["fr", "es"]);
+    expect(normalizeSettings({ languages: [] }).languages).toEqual([]);
+    expect(normalizeSettings({ languages: "fr" }).languages).toEqual(["en"]);
+    const previous = normalizeSettings({ languages: ["en", "fr"] });
+    expect(isRelevantSettingsChange({ settings: { oldValue: previous,
+      newValue: { ...previous, languages: ["fr", "en"] } } }, "local")).toBe(false);
+    expect(isRelevantSettingsChange({ settings: { oldValue: previous,
+      newValue: { ...previous, languages: ["es"] } } }, "local")).toBe(true);
+  });
+
   it("normalizes corrupt values without coercing strings", () => {
     expect(normalizeSettings({
       schemaVersion: 99,
@@ -18,7 +31,7 @@ describe("settings", () => {
       excludedHosts: ["Example.COM.", "https://example.com:8443/a", "sub.example.com", "foo..", 42],
       writingSuggestions: "true",
     })).toEqual({
-      schemaVersion: 3,
+      schemaVersion: 4, languages: ["en"],
       enabled: true,
       intensity: 100,
       writingIntensity: 100,
@@ -59,7 +72,7 @@ describe("settings", () => {
       async set(value: Record<string, unknown>) { writes.push(value); stored = value; },
     } as unknown as Pick<chrome.storage.StorageArea, "get" | "set">;
     const migrated = await loadSettings(area);
-    expect(migrated).toEqual({ schemaVersion: 3, enabled: true, intensity, writingIntensity: intensity,
+    expect(migrated).toEqual({ schemaVersion: 4, languages: ["en"], enabled: true, intensity, writingIntensity: intensity,
       excludedHosts: ["example.com"], writingSuggestions: true });
     await loadSettings(area);
     expect(writes).toHaveLength(1);
@@ -79,7 +92,7 @@ describe("settings", () => {
       async set(value: Record<string, unknown>) { writes.push(value); stored = value; },
     } as unknown as Pick<chrome.storage.StorageArea, "get" | "set">;
     await expect(loadSettings(area)).resolves.toEqual({
-      schemaVersion: 3,
+      schemaVersion: 4, languages: ["en"],
       enabled: false,
       intensity: 34,
       writingIntensity: 34,
@@ -96,7 +109,7 @@ describe("settings", () => {
       writingSuggestions: true,
     }, area);
     expect(stored).toEqual({ settings: {
-      schemaVersion: 3,
+      schemaVersion: 4, languages: ["en"],
       enabled: true,
       intensity: 73,
       writingIntensity: 73,
@@ -118,7 +131,7 @@ describe("settings", () => {
     } as unknown as Pick<chrome.storage.StorageArea, "get" | "set">;
 
     await expect(loadSettings(area)).resolves.toEqual({
-      schemaVersion: 3,
+      schemaVersion: 4, languages: ["en"],
       enabled: false,
       intensity: 65,
       writingIntensity: 65,
@@ -126,7 +139,7 @@ describe("settings", () => {
       writingSuggestions: false,
     });
     expect(stored).toEqual({ settings: {
-      schemaVersion: 3,
+      schemaVersion: 4, languages: ["en"],
       enabled: false,
       intensity: 65,
       writingIntensity: 65,

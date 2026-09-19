@@ -933,6 +933,7 @@ export class EditableController {
 
   private shouldRun(): boolean {
     return this.settings.enabled && this.settings.writingSuggestions && this.settings.writingIntensity > 0
+      && this.settings.languages.length > 0
       && !isHostExcluded(this.settings, this.hostname);
   }
 

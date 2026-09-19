@@ -35,13 +35,17 @@ undocumented Docs interfaces and is disabled when they are missing.
 
 ## Packaged resources
 
-The generated `assets/corpus.json.gz` dictionary and static
+The generated `assets/corpus.json.gz`, `assets/corpus-fr.json.gz`, and
+`assets/corpus-es.json.gz` dictionaries and static
 `assets/editor.css` Shadow DOM stylesheet are the only web-accessible resources.
 They are limited to the same HTTP(S) matches. Chrome uses session-randomized
 dynamic extension URLs; Firefox uses its native extension UUID URLs. The isolated content script loads these local packaged files
 only after its lightweight message bridge starts and only when the corresponding
 feature needs them. This declaration is not an added permission and does not
 contact an external host.
+
+Only selected dictionaries are loaded. Bundled license and corresponding data
+source files under `sources/libreoffice-autocorr/` are not web accessible.
 
 ## Event-driven background component
 

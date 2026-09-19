@@ -1,4 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
+import type { Language } from "../src/shared/languages.ts";
+import type { CompactCorpus } from "../src/shared/types.ts";
 
 import { bootstrap, detectPageSupport } from "../src/content/bootstrap.ts";
 import { messages } from "../src/shared/types.ts";
@@ -7,7 +9,7 @@ import { createDom, settleMutations } from "./helpers/dom.ts";
 
 const CORPUS: LegacyCorpus = [["work", 1, [["wrok", 1]]]];
 const settings: Settings = {
-  schemaVersion: 3,
+  schemaVersion: 4, languages: ["en"],
   enabled: true,
   intensity: 100,
   writingIntensity: 100,
@@ -46,6 +48,42 @@ function sendMessage(mock: ReturnType<typeof chromeMock>, type: string): Promise
 }
 
 describe("content bootstrap", () => {
+  it("restores disabled languages and ignores an old dictionary load finishing late", async () => {
+    const dom = createDom("<p>work bibliothèque aplicación</p>");
+    const mock = chromeMock();
+    const pending = new Map<string, (corpus: CompactCorpus) => void>();
+    const loader = vi.fn((languages: readonly Language[]) => new Promise<CompactCorpus>((resolve) => {
+      pending.set(languages.join(","), resolve);
+    }));
+    const runtime = await bootstrap({ window: dom.window as unknown as Window, document: dom.window.document,
+      chrome: mock as never, settings, corpusLoader: loader, rng: () => 0, MutationObserver: dom.window.MutationObserver });
+    const change = [...mock.storage.onChanged.listeners][0] as Function;
+    const french = { ...settings, languages: ["fr"] };
+    change({ settings: { oldValue: settings, newValue: french } }, "local");
+    await settleMutations();
+    pending.get("fr")?.({ bibliothèque: [1, "bibliotèque", 1] });
+    await settleMutations();
+    await runtime.controller?.whenIdle();
+    expect(dom.window.document.body.textContent).toBe("work bibliotèque aplicación");
+    pending.get("en")?.({ work: [1, "wrok", 1] });
+    await settleMutations();
+    expect(dom.window.document.body.textContent).toBe("work bibliotèque aplicación");
+    const spanish = { ...settings, languages: ["es"] };
+    change({ settings: { oldValue: french, newValue: spanish } }, "local");
+    await settleMutations();
+    expect(dom.window.document.body.textContent).toBe("work bibliothèque aplicación");
+    pending.get("es")?.({ aplicación: [1, "aplicacoin", 1] });
+    await settleMutations();
+    await runtime.controller?.whenIdle();
+    expect(dom.window.document.body.textContent).toBe("work bibliothèque aplicacoin");
+    change({ settings: { oldValue: spanish, newValue: { ...settings, languages: [] } } }, "local");
+    await settleMutations();
+    expect(dom.window.document.body.textContent).toBe("work bibliothèque aplicación");
+    expect(runtime.getPageState()).toMatchObject({ status: "inactive", reason: "no-languages" });
+    expect(loader).toHaveBeenCalledTimes(3);
+    runtime.destroy(); dom.window.close();
+  });
+
   it("defers corpus loading while inactive and honors restore during loading", async () => {
     const dom = createDom("<p>work</p>");
     const mock = chromeMock();

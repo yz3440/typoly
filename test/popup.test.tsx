@@ -14,7 +14,7 @@ import {
 import type { PageState, Settings } from "../src/shared/types.ts";
 
 const SETTINGS: Settings = {
-  schemaVersion: 3,
+  schemaVersion: 4, languages: ["en"],
   enabled: true,
   intensity: 50,
   writingIntensity: 50,
@@ -51,6 +51,25 @@ function makeApi(overrides: Partial<PopupApi> = {}): PopupApi {
 afterEach(cleanup);
 
 describe("popup", () => {
+  it("persists independent language checkboxes including an empty selection", async () => {
+    const user = userEvent.setup();
+    const api = makeApi();
+    render(<PopupApp api={api} />);
+    const english = screen.getByRole("checkbox", { name: "English" }) as HTMLInputElement;
+    await waitFor(() => expect(english.disabled).toBe(false));
+    expect(english.checked).toBe(true);
+    await user.click(screen.getByRole("checkbox", { name: "Français" }));
+    await waitFor(() => expect(api.saveSettings).toHaveBeenLastCalledWith(expect.objectContaining({ languages: ["en", "fr"] })));
+    await user.click(screen.getByRole("checkbox", { name: "Español" }));
+    await waitFor(() => expect(api.saveSettings).toHaveBeenLastCalledWith(expect.objectContaining({ languages: ["en", "fr", "es"] })));
+    for (const name of ["English", "Français", "Español"]) {
+      const checkbox = screen.getByRole("checkbox", { name }) as HTMLInputElement;
+      await waitFor(() => expect(checkbox.disabled).toBe(false));
+      await user.click(checkbox);
+    }
+    await waitFor(() => expect(api.saveSettings).toHaveBeenLastCalledWith(expect.objectContaining({ languages: [] })));
+  });
+
   it("keeps toolbar indicator colors separate from the monochrome icon and popup signal", () => {
     expect(ACTION_INDICATOR_COLORS).toEqual({
       active: "#00823B",

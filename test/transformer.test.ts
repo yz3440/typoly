@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { transformText } from "../src/core/transformer.ts";
+import { findTypoOpportunities } from "../src/core/analyzer.ts";
 import type { LegacyCorpus } from "../src/shared/types.ts";
 
 const CORPUS: LegacyCorpus = [
@@ -13,6 +14,17 @@ const sequence = (values: number[]): (() => number) => {
 };
 
 describe("transformText", () => {
+  it("matches accented and decomposed Latin words while keeping exact editor offsets", () => {
+    const corpus = { bibliothèque: [1, "bibliotèque", 1], aplicación: [1, "aplicacoin", 1] } as const;
+    const text = "🙂 Bibliothe\u0300que, APLICACIÓN! bibliothèque2 x_bibliothèque l’bibliothèque";
+    expect(transformText(text, { corpus, intensity: 100, rng: () => 0 }).text)
+      .toBe("🙂 Bibliotèque, APLICACOIN! bibliothèque2 x_bibliothèque l’bibliothèque");
+    const issues = findTypoOpportunities(text, { corpus, intensity: 100 });
+    expect(issues).toHaveLength(2);
+    for (const issue of issues) expect(text.slice(issue.start, issue.end)).toBe(issue.original);
+    expect(issues[0]).toMatchObject({ start: 3, original: "Bibliothe\u0300que", candidates: ["Bibliotèque"] });
+  });
+
   it("honors probability boundaries and explicit weights", () => {
     let calls = 0;
     expect(transformText("work", { corpus: CORPUS, intensity: 0, rng: () => { calls += 1; return 0; } }))

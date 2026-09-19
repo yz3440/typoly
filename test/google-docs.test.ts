@@ -13,7 +13,7 @@ import type { EditorOverlayOptions, OverlayIssue } from "../src/content/editor-o
 import { DomController } from "../src/content/dom-controller.ts";
 import type { Settings } from "../src/shared/types.ts";
 
-const SETTINGS: Settings = { schemaVersion: 3, enabled: true, writingSuggestions: true, intensity: 100, writingIntensity: 100, excludedHosts: [] };
+const SETTINGS: Settings = { schemaVersion: 4, languages: ["en"], enabled: true, writingSuggestions: true, intensity: 100, writingIntensity: 100, excludedHosts: [] };
 const cleanup: Array<() => void> = [];
 afterEach(() => { cleanup.splice(0).reverse().forEach((dispose) => dispose()); vi.useRealTimers(); vi.restoreAllMocks(); });
 
@@ -62,6 +62,18 @@ function fixture(initial = "\u0003work people\n", install = true) {
 }
 
 describe("Google Docs bridge", () => {
+  it.each([
+    ["bibliothèque", "bibliotèque"], ["bibliothe\u0300que", "bibliotèque"], ["APLICACIÓN", "APLICACÓIN"],
+  ])("accepts accented Latin replacement requests for %s", async (original, replacement) => {
+    const f = fixture(`\u0003😀 ${original}\n`);
+    const snapshot = (await f.client.request({ kind: "start" }))!.snapshot;
+    const result = await f.client.request({ kind: "replace", version: snapshot.version,
+      start: 3, end: 3 + original.length, original, replacement });
+    expect(result?.applied).toBe(true);
+    expect(f.raw).toBe(`\u0003😀 ${replacement}\n`);
+    expect(f.setSelection).toHaveBeenCalledWith(4, 4 + original.length);
+  });
+
   it("boots without reading text and preserves another extension's compatibility marker", async () => {
     const f = fixture(undefined, false);
     f.window._docs_annotate_canvas_by_ext = "another-extension";

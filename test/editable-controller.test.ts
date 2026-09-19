@@ -9,7 +9,7 @@ const CORPUS: CompactCorpus = {
   work: [2, "wrok", 1, "wrk", 1],
 };
 const SETTINGS: Settings = {
-  schemaVersion: 3,
+  schemaVersion: 4, languages: ["en"],
   enabled: true,
   intensity: 100,
   writingIntensity: 100,

@@ -75,6 +75,7 @@ export class GoogleDocsController {
   getOpportunities(): readonly OverlayIssue["opportunity"][] { return this.issues.map(({ opportunity }) => opportunity); }
   needsCorpus(): boolean { return !!this.client && this.shouldRun() && !this.corpus; }
   setCorpus(corpus: EditableCorpus): void { this.corpus = corpus; this.render(); }
+  clearCorpus(): void { this.corpus = null; this.endSession(); }
   updateSettings(settings: unknown): void {
     const next = normalizeSettings(settings);
     const writingChanged = !settingsEqual({ ...this.settings, intensity: next.intensity }, next);
@@ -86,6 +87,7 @@ export class GoogleDocsController {
   }
   private shouldRun(): boolean {
     return this.settings.enabled && this.settings.writingSuggestions && this.settings.writingIntensity > 0
+      && this.settings.languages.length > 0
       && !isHostExcluded(this.settings, this.document.location.hostname);
   }
   private updateTimer(): void {

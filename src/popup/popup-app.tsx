@@ -1,4 +1,5 @@
 import { extensionApi } from "../shared/browser.ts";
+import { LANGUAGES } from "../shared/languages.ts";
 import * as stylex from "@stylexjs/stylex";
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 
@@ -425,6 +426,7 @@ function statusCopy(state: PageState, settings: Settings): { label: string; deta
   if (state.status === "restored") return { label: "Restored", detail: "The page is showing its original text." };
   if (state.status === "inactive") {
     if (!settings.enabled) return { label: "Inactive", detail: "Typoly is turned off everywhere." };
+    if (settings.languages.length === 0) return { label: "Inactive", detail: "Select a language to enable typos." };
     if (settings.intensity === 0) return { label: "Inactive", detail: "Page replacement intensity is zero." };
     if (isHostExcluded(settings, state.hostname)) return { label: "Inactive", detail: `Typoly is turned off for ${state.hostname}.` };
     return { label: "Inactive", detail: "Typoly is not changing this page." };
@@ -437,6 +439,7 @@ function contextCopy(state: PageState, settings: Settings, detail: string): stri
   if (state.status === "initializing") return state.hostname ?? "Checking this page";
   if (state.status === "inactive") {
     if (!settings.enabled) return "Off everywhere";
+    if (settings.languages.length === 0) return "No languages selected";
     if (settings.intensity === 0) return "Page intensity is 0%";
     if (isHostExcluded(settings, state.hostname)) return state.hostname ? `Off on ${state.hostname}` : "Off on this site";
     return "Inactive on this page";
@@ -570,8 +573,9 @@ export function PopupApp({ api: providedApi }: { api?: PopupApi }): preact.JSX.E
 
   const siteExcluded = isHostExcluded(settings, page.hostname);
   const siteEnabled = page.supported && Boolean(page.hostname) && !siteExcluded;
-  const canRun = settings.enabled && settings.intensity > 0 && !siteExcluded;
-  const writingCanRun = settings.enabled && settings.writingSuggestions && settings.writingIntensity > 0 && !siteExcluded;
+  const canRun = settings.enabled && settings.languages.length > 0 && settings.intensity > 0 && !siteExcluded;
+  const writingCanRun = settings.enabled && settings.languages.length > 0
+    && settings.writingSuggestions && settings.writingIntensity > 0 && !siteExcluded;
   const copy = statusCopy(page, settings);
   const context = contextCopy(page, settings, copy.detail);
   const globalDisabled = !settingsReady || pending;
@@ -721,5 +725,22 @@ export function PopupApp({ api: providedApi }: { api?: PopupApi }): preact.JSX.E
         </p>}
     </section>
 
+    <section aria-labelledby="languages-title" {...stylex.props(styles.settingsGroup, styles.spacedSettingsGroup)}>
+      <h2 id="languages-title" {...stylex.props(styles.sectionHeading)}>Languages</h2>
+      <p id="languages-description" {...stylex.props(styles.context)}>Choose any for reading and writing.</p>
+      {LANGUAGES.map(({ id, label }, index) => <label key={id} for={`language-${id}`}
+        {...stylex.props(styles.settingRow, index === LANGUAGES.length - 1 && styles.lastRow,
+          globalDisabled ? styles.disabledRow : styles.interactiveRow)}>
+        <span lang={id}>{label}</span>
+        <input id={`language-${id}`} type="checkbox" checked={settings.languages.includes(id)}
+          aria-describedby="languages-description" disabled={globalDisabled}
+          {...stylex.props(styles.visuallyHidden)}
+          onChange={(event) => void persist({ ...settings, languages: event.currentTarget.checked
+            ? [...settings.languages, id] : settings.languages.filter((language) => language !== id) })} />
+        <span aria-hidden="true" {...stylex.props(styles.switchBox, globalDisabled && styles.switchBoxDisabled)}>
+          {settings.languages.includes(id) && <SwitchMark />}
+        </span>
+      </label>)}
+    </section>
   </main>;
 }

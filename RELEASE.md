@@ -45,6 +45,9 @@ notes for each gate. Use a disposable document owned by the tester.
   blur/refocus, disabling suggestions, exclusions, and document reload behave
   equivalently in both browsers. Record any Google Docs compatibility failure;
   it blocks Firefox publication rather than removing Docs support silently.
+- [ ] French and Spanish: a fluent speaker reviews the selected pairs for valid
+  regional spellings and inappropriate outputs. In a real Google Doc, verify
+  accented words, combining marks, language changes, formatting, and undo/redo.
 - [ ] Website: desktop and 375px layout, keyboard focus, both local logos, and
   disabled Firefox control are correct. No Safari control appears.
 
@@ -65,14 +68,20 @@ the actual toolbar popup manually for the store listing.
 
 Verified on macOS with Node 24.20.0 and npm 11.19.0:
 
-- TypeScript and ESLint pass; 140 unit/component tests pass.
-- Both Chrome integration tests pass against the packaged Chrome extension.
-- Both Firefox integration tests pass on Firefox 140.0 and 156.0, including
+- `npm run check` passes: TypeScript, ESLint, 151 unit/component tests, browser
+  integrations, both release validators, and deterministic packaging.
+- Three Chrome integration tests pass against the packaged Chrome extension.
+- Three Firefox integration tests pass on Firefox 140.0 and 156.0, including
   input, textarea, contenteditable, toolbar title, popup, and Docs fixture checks.
 - Both release validators pass. Mozilla web-ext 10.6.0 reports zero errors and
   three reviewed warnings documented in `REVIEWER.md`.
 - A fresh extraction plus `npm ci --offline` and `npm run package:firefox`
-  reproduces all 24 Firefox runtime files and its ZIP byte-for-byte.
+  reproduces all 32 Firefox package files and its ZIP byte-for-byte.
+- Language checks cover simultaneous French/Spanish selection, popup persistence,
+  page restoration, accented text, accepted writing edits, and protected fields.
+  Chrome's actual toolbar popup was visually inspected at 288px wide. Firefox
+  BiDi cannot synthesize keyboard input in the privileged popup; native keyboard
+  operation remains part of the manual toolbar check.
 - Website verified at 1024px and 375px: both local logos, Chrome link, disabled
   Firefox control, keyboard focus, and no horizontal overflow.
 - Development screenshots are in `dist/release-media/`; package checksums are
@@ -134,4 +143,6 @@ button with an anchor labeled **Install for Firefox**, preserving its logo and
 styling. Use the actual listing URL, not a guessed slug. Change the requirements
 line to **Chrome 111+ · Firefox 140+**, record that URL here and in the README,
 and update the changelog release date. Store-managed updates preserve the existing
-settings schema. No account synchronization or telemetry is introduced.
+settings through the schema 4 migration, keeping English selected and preserving
+existing intensity values and exclusions. No account synchronization or telemetry
+is introduced.

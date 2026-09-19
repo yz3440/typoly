@@ -39,6 +39,17 @@ in your browser only, and can restore the original at any time. On by default.
 
 Each feature has its own intensity, and site exclusions apply to both.
 
+**Languages:** select English, Français, Español, or any combination in the popup.
+English is selected by default. The initial French and Spanish packs cover fewer
+words than English. Changing the selection updates the current page and writing
+suggestions; unchecking all languages restores page text. Accepted writing edits
+remain yours. Shared dictionary words are skipped when their language is ambiguous.
+
+English uses `typos-dict` under MIT; French and Spanish use selected
+[LibreOffice autocorrection data](https://github.com/LibreOffice/core/tree/cd7284b4cbbfeb507e630c1aac019f4157393acb/extras/source/autocorr/lang)
+under MPL-2.0. See [CORPUS.md](CORPUS.md) for citations, source hashes, selection
+criteria, license notices, and reproducible generation instructions.
+
 Everything runs locally with a packaged dictionary: no language model, account,
 network requests, or analytics. Typoly stores only your settings and excluded
 hostnames, and stays out of passwords, sensitive fields, code editors, and

@@ -43,6 +43,11 @@ export async function fixtureServer(): Promise<{ server: http.Server; port: numb
     response.setHeader("Cache-Control", "no-store");
     response.setHeader("Content-Type", "text/html; charset=utf-8");
     if (request.url === "/large") response.end(largeMarkup());
+    else if (request.url === "/languages") response.end(`<!doctype html><html><head><meta charset="utf-8"></head><body>
+      <p id="french">Bibliothèque</p><p id="spanish">APLICACIÓN</p><p id="english">work</p>
+      <input id="editor-input" value="bibliothèque aplicación " style="width:400px">
+      <input id="editor-password" type="password" value="bibliothèque aplicación">
+    </body></html>`);
     else if (request.url === "/frame") response.end(frameMarkup());
     else if (request.url === "/first") response.end(markup(true, true));
     else response.end(markup(true));

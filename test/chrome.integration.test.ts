@@ -7,6 +7,7 @@ import puppeteer from "puppeteer";
 import type { Browser, Extension, Page } from "puppeteer";
 import { expect, test } from "vitest";
 import { googleDocsMarkup } from "./helpers/google-docs.ts";
+import { verifyLanguagePacks } from "./helpers/languages.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const extensionRoot = path.join(root, "dist", "extension");
@@ -273,12 +274,12 @@ test("real Chrome loads MV3 and keeps popup, tabs, frames, and mutations control
       };
     });
     expect(popupGeometry.rootWidth).toBe(288);
-    expect(popupGeometry.documentHeight).toBeLessThanOrEqual(356);
+    expect(popupGeometry.documentHeight).toBeLessThanOrEqual(520);
     expect(popupGeometry.headerBorderBottomWidth).toBe("0px");
     expect(popupGeometry.globalGroupBorderTopWidth).toBe("1px");
     expect(popupGeometry.rowHeights).toEqual([36, 36, 36, 36, 36]);
     expect(popupGeometry.rowLabels).toEqual(["Everywhere", "Intensity", "This site", "Suggest Spellings", "Intensity"]);
-    expect(popupGeometry.sectionHeadings).toEqual(["Content Optimization", "Writing Assist"]);
+    expect(popupGeometry.sectionHeadings).toEqual(["Content Optimization", "Writing Assist", "Languages"]);
     expect(popupGeometry.buttonHeights).toEqual([26, 26]);
     expect(popupGeometry.buttonGap).toBe(6);
     expect(popupGeometry.actionWidth).toBeLessThan(200);
@@ -838,6 +839,24 @@ test("real Chrome loads MV3 and keeps popup, tabs, frames, and mutations control
   }
 });
 
+test("Chrome supports simultaneous French and Spanish packs and popup persistence", { timeout: 60_000 }, async () => {
+  const fixture = await fixtureServer();
+  let browser: Browser | undefined;
+  try {
+    browser = await puppeteer.launch({ enableExtensions: [extensionRoot], headless: true });
+    const extension = await waitForExtension(browser);
+    const page = await browser.newPage();
+    await page.goto(`http://127.0.0.1:${fixture.port}/languages`);
+    const popup = await browser.newPage();
+    const reopen = async () => { await popup.goto(`chrome-extension://${extension.id}/popup.html`); };
+    await reopen();
+    await verifyLanguagePacks(page, popup, reopen);
+  } finally {
+    await browser?.close();
+    await new Promise<void>((resolve) => fixture.server.close(() => resolve()));
+  }
+});
+
 test("Google Docs bridge loads early and preserves native editing, formatting, and undo in Chrome", { timeout: 60_000 }, async () => {
   const browser = await puppeteer.launch({ enableExtensions: [extensionRoot], headless: true });
   try {
@@ -859,7 +878,7 @@ test("Google Docs bridge loads early and preserves native editing, formatting, a
     expect(await page.evaluate(() => window.__docsFixture.reads)).toBe(0);
     let opened = await openPopup(browser, extension, page);
     await opened.popup.evaluate(async () => {
-      await chrome.storage.local.set({ settings: { schemaVersion: 3, enabled: true, intensity: 0, writingIntensity: 100,
+      await chrome.storage.local.set({ settings: { schemaVersion: 4, languages: ["en"], enabled: true, intensity: 0, writingIntensity: 100,
         excludedHosts: [], writingSuggestions: true } });
     });
     await opened.popup.close();
@@ -929,7 +948,7 @@ test("Google Docs bridge loads early and preserves native editing, formatting, a
     const pausedReads = await page.evaluate(() => window.__docsFixture.reads);
     opened = await openPopup(browser, extension, page);
     await opened.popup.evaluate(async () => {
-      await chrome.storage.local.set({ settings: { schemaVersion: 3, enabled: true, intensity: 0, writingIntensity: 100,
+      await chrome.storage.local.set({ settings: { schemaVersion: 4, languages: ["en"], enabled: true, intensity: 0, writingIntensity: 100,
         excludedHosts: [], writingSuggestions: false } });
     });
     await opened.popup.close();

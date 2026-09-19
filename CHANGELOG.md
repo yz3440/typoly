@@ -4,6 +4,13 @@ Release history for Typoly, spell check for people who prefer typos.
 
 ## [2.1.0] - Unreleased
 
+- Add independently selectable English, French, and Spanish dictionaries for
+  page replacements and Writing Assist, with accented Latin word handling.
+- Preserve English on settings migration; update pages and suggestions immediately
+  when languages change, skipping ambiguous shared words.
+- Attribute the pinned LibreOffice French and Spanish autocorrection lists under
+  MPL-2.0 and bundle their corresponding source, selections, and license notices.
+
 - Add a Firefox desktop 140+ build sharing Chrome's dictionary, settings, popup,
   page transformations, and experimental Google Docs bridge.
 - Normalize browser APIs and handle Firefox's nonpersistent background script

@@ -1,11 +1,13 @@
 import { settingsStorage } from "./browser.ts";
 import type { SettingsStorage } from "./browser.ts";
 import type { Settings } from "./types.ts";
+import { languagesEqual, normalizeLanguages } from "./languages.ts";
 
 export const SETTINGS_KEY = "settings";
 
 export const DEFAULT_SETTINGS: Readonly<Settings> = Object.freeze({
-  schemaVersion: 3,
+  schemaVersion: 4,
+  languages: Object.freeze(["en"]) as unknown as Settings["languages"],
   enabled: true,
   intensity: 50,
   writingIntensity: 50,
@@ -56,7 +58,7 @@ export function normalizeSettings(value: unknown): Settings {
     ? Math.min(100, Math.max(0, Math.round(input.intensity)))
     : DEFAULT_SETTINGS.intensity;
   // Copy the old shared value once on migration; current settings stay independent.
-  const writingDefault = input.writingIntensity === undefined && input.schemaVersion !== 3
+  const writingDefault = input.writingIntensity === undefined && input.schemaVersion !== 3 && input.schemaVersion !== 4
     ? intensity : DEFAULT_SETTINGS.writingIntensity;
   const writingIntensity = typeof input.writingIntensity === "number" && Number.isFinite(input.writingIntensity)
     ? Math.min(100, Math.max(0, Math.round(input.writingIntensity)))
@@ -66,7 +68,8 @@ export function normalizeSettings(value: unknown): Settings {
     : [];
 
   return {
-    schemaVersion: 3,
+    schemaVersion: 4,
+    languages: normalizeLanguages(input.languages),
     enabled,
     intensity,
     writingIntensity,
@@ -79,6 +82,7 @@ export function settingsEqual(first: unknown, second: unknown): boolean {
   const a = normalizeSettings(first);
   const b = normalizeSettings(second);
   return a.enabled === b.enabled
+    && languagesEqual(a.languages, b.languages)
     && a.intensity === b.intensity
     && a.writingIntensity === b.writingIntensity
     && a.writingSuggestions === b.writingSuggestions
@@ -90,10 +94,13 @@ function isExactStoredShape(value: unknown, normalized: Settings): value is Sett
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   const input = value as UnknownRecord;
   const keys = Object.keys(input).sort();
-  const expected = ["enabled", "excludedHosts", "intensity", "schemaVersion", "writingIntensity", "writingSuggestions"];
+  const expected = ["enabled", "excludedHosts", "intensity", "languages", "schemaVersion", "writingIntensity", "writingSuggestions"];
   return keys.length === expected.length
     && keys.every((key, index) => key === expected[index])
     && input.schemaVersion === normalized.schemaVersion
+    && Array.isArray(input.languages)
+    && input.languages.length === normalized.languages.length
+    && input.languages.every((language, index) => language === normalized.languages[index])
     && input.enabled === normalized.enabled
     && input.intensity === normalized.intensity
     && input.writingIntensity === normalized.writingIntensity

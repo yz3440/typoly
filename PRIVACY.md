@@ -24,6 +24,7 @@ Typoly stores one settings object in extension `storage.local` containing:
 - Independent intensity percentages for Content Optimization and Writing Assist.
 - Exact hostnames where the user has disabled Typoly.
 - Whether the user has opted into Writing Assist through Suggest Spellings.
+- Selected dictionary languages (English, French, and/or Spanish).
 
 The current hostname is used locally to support the “This site” control. It is
 stored only when the user chooses to disable Typoly for that hostname.
@@ -34,7 +35,7 @@ remote code, telemetry, or external network service.
 
 No user data is sold or shared with third parties.
 
-The typo dictionary and editor stylesheet are files packaged inside the
+The typo dictionaries and editor stylesheet are files packaged inside the
 extension. Typoly loads them locally only when their corresponding behavior is
 needed. These internal extension requests do not send the page hostname, page
 text, focused-field text, or settings to any server.

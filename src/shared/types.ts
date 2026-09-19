@@ -1,5 +1,8 @@
+import type { Language } from "./languages.ts";
+
 export interface Settings {
-  schemaVersion: 3;
+  schemaVersion: 4;
+  languages: Language[];
   enabled: boolean;
   intensity: number;
   writingIntensity: number;
