@@ -31,11 +31,22 @@ interfaces.
 **Content Optimization** replaces words in the visible text of pages you read,
 in your browser only, and can restore the original at any time. On by default.
 
-| ![The New York Times homepage with Typoly misspellings](website/assets/typoly-nyt.png) |
-| :---: |
-| The New York Times · Captured September 15, 2026 |
-| ![Wikipedia main page with Typoly misspellings](website/assets/typoly-wikipedia.png) |
-| Wikipedia · Captured September 15, 2026 |
+<table>
+  <tr>
+    <td colspan="2"><img src="website/assets/typoly-nyt.png" alt="The New York Times homepage with Typoly misspellings" /></td>
+  </tr>
+  <tr>
+    <td align="left">The New York Times</td>
+    <td align="right">Captured September 15, 2026</td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="website/assets/typoly-wikipedia.png" alt="Wikipedia main page with Typoly misspellings" /></td>
+  </tr>
+  <tr>
+    <td align="left">Wikipedia</td>
+    <td align="right">Captured September 15, 2026</td>
+  </tr>
+</table>
 
 Each feature has its own intensity, and site exclusions apply to both.
 

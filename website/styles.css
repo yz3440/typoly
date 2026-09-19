@@ -158,6 +158,16 @@ main {
   font-size: var(--meta);
   color: var(--muted);
 }
+.capture-caption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+.capture-date {
+  margin-inline-start: auto;
+  text-align: right;
+  white-space: nowrap;
+}
 
 .note {
   margin: 24px 0 0;
