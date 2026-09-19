@@ -6,7 +6,7 @@
     <title>Typoly — Spell check for people who prefer typos</title>
     <meta
       name="description"
-      content="Typoly is a Chrome extension that introduces deliberate misspellings into the text you write and the webpages you read. Everything runs locally."
+      content="Typoly is a browser extension that introduces deliberate misspellings into the text you write and the webpages you read. Everything runs locally."
     />
     <meta property="og:title" content="Typoly" />
     <meta
@@ -92,7 +92,14 @@
         color: var(--muted);
       }
 
+      .install-options {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
       .install {
+        gap: 8px;
+        font-family: inherit;
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -107,7 +114,16 @@
         text-align: center;
         transition: background-color var(--t);
       }
-      .install:hover {
+      .install:disabled {
+        background: var(--rule-soft);
+        border-color: var(--rule);
+        color: var(--secondary);
+        cursor: default;
+      }
+      .install img {
+        flex-shrink: 0;
+      }
+      .install:not(:disabled):hover {
         background: var(--primary-hover);
       }
       .install:focus-visible {
@@ -346,17 +362,21 @@
         <h1 class="tagline">Spell check for people who prefer typos.</h1>
 
         <p class="lede">
-          Typoly is a Chrome extension that introduces deliberate misspellings
+          Typoly is a browser extension that introduces deliberate misspellings
           into the text you write and the webpages you read.
         </p>
 
-        <a
-          class="install"
-          href="https://chromewebstore.google.com/detail/typoly/nnnmffmjeijfaklckaaalljcafllecaj"
-          id="install-link"
-          >Install from Google Chrome Extension Store</a
-        >
-        <p class="meta">Requires Chrome 111 or newer.</p>
+        <div class="install-options" aria-label="Install Typoly">
+          <a
+            class="install"
+            href="https://chromewebstore.google.com/detail/typoly/nnnmffmjeijfaklckaaalljcafllecaj"
+            id="install-link"
+          ><img src="assets/chrome.svg" width="20" height="20" alt="" />Install for Chrome</a>
+          <button class="install" type="button" disabled>
+            <img src="assets/firefox.svg" width="20" height="20" alt="" />Firefox — Coming soon
+          </button>
+        </div>
+        <p class="meta">Chrome 111+. Firefox coming soon.</p>
       </header>
 
       <section class="group" aria-labelledby="writing-assist-title">
