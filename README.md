@@ -108,15 +108,15 @@ in `static/`. The pinned dictionary in `third_party/` and the original CRX in
 holds the compressed corpus; `dist/extension/` is the Chrome folder to load
 unpacked, and `dist/typoly-2.1.0.zip` is the distributable, containing only
 runtime assets, the corpus, and license notices. `website/` holds the landing
-page and the README media.
+page, privacy policy, and README media.
 
 Preact and StyleX are compiled into static files at build time. The
 `background.js` service worker (Chrome) or nonpersistent background script
 (Firefox) only updates the toolbar icon for a tab and
 keeps no state. Node and the toolchain never run for extension users.
 
-The canonical [privacy policy](https://www.yufengzhao.com/projects/typoly#privacy-policy)
-is on the project website, with a copy in [PRIVACY.md](PRIVACY.md). Dictionary
+The [privacy policy](website/privacy.html) is served as `privacy.html` alongside
+the app's homepage, with a Markdown copy in [PRIVACY.md](PRIVACY.md). Dictionary
 provenance and generation are documented in [CORPUS.md](CORPUS.md).
 
 ## License

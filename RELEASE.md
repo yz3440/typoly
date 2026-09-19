@@ -103,10 +103,11 @@ browser sessions. No store submission or website deployment was performed.
 4. Use the listing copy below, the existing 128px Typoly icon, and fresh Firefox
    screenshots from `dist/release-media/`. Capture the real toolbar popup, writing
    suggestion, and restored/transformed fixture page without personal data.
-5. Supply the privacy policy and homepage:
-   <https://www.yufengzhao.com/projects/typoly#privacy-policy> and
-   <https://www.yufengzhao.com/projects/typoly>. Ensure the published policy
-   matches `PRIVACY.md` before submission.
+5. Deploy `website/index.html` and `website/privacy.html` together. Supply the
+   app's public homepage URL and its sibling `privacy.html` URL as the privacy
+   policy. Verify both URLs are publicly accessible and the published policy
+   matches `PRIVACY.md` before submission. Use the same policy URL for the Chrome
+   Web Store listing.
 6. Obtain a signed unlisted candidate for restart testing if needed before public
    review/release. Resolve review findings and install the signed listed build
    in a clean profile before considering the Firefox release complete.

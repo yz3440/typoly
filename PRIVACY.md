@@ -1,8 +1,8 @@
 # Typoly privacy policy
 
-The canonical version of this policy is published on the
-[Typoly project website](https://www.yufengzhao.com/projects/typoly#privacy-policy).
-This file is its version-controlled repository copy.
+The website version of this policy lives in
+[`website/privacy.html`](website/privacy.html), served as `privacy.html` alongside
+Typoly's homepage. This file is its version-controlled Markdown copy.
 
 Effective September 8, 2026
 
@@ -72,5 +72,5 @@ or restricted browser pages are excluded.
 Typoly's use of information complies with the Chrome Web Store User Data
 Policy, including its Limited Use requirements.
 
-Questions about Typoly can be directed through the project website at
-<https://www.yufengzhao.com/projects/typoly>.
+Questions about Typoly can be directed through Yufeng Zhao's website at
+<https://www.yufengzhao.com/>.
