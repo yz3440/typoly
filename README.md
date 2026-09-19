@@ -21,8 +21,9 @@ An occasional typo makes writing feel more immediate and less rehearsed.
 
 **Writing Assist** underlines eligible words in text fields and Google Docs and
 offers misspelled alternatives. Nothing changes unless you pick one. Off by
-default. Google Docs support is experimental and relies on undocumented editor
-interfaces.
+default. Website spellcheck settings do not disable Typoly's opt-in suggestions
+in text/search inputs, textareas, or simple editable content. Google Docs support
+is experimental and relies on undocumented editor interfaces.
 
 | ![Typoly suggesting a misspelling for a word in a Google Doc](website/assets/typoly-writing-suggestion.gif) | ![Alternating between Typoly's misspelling suggestions and Google Docs' spelling corrections](website/assets/typoly-vs-google-doc.gif) |
 | :-------------------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------------------------------------------: |

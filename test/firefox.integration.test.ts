@@ -161,11 +161,11 @@ test("Firefox package rewrites pages, persists settings, edits fields, and answe
     });
     const chosen = await chooseFirstSuggestion(page);
     await page.waitForFunction((word) => (document.querySelector("#editor-input") as HTMLInputElement).value.includes(word), {}, chosen);
-    for (const selector of ["#editor-textarea", "#editor-search", "#editor-contenteditable"]) {
+    for (const selector of ["#editor-textarea", "#editor-search", "#editor-no-spellcheck", "#editor-contenteditable"]) {
       const original = await page.$eval(selector, (node) => {
-        const field = node as HTMLTextAreaElement;
+        const field = node as HTMLInputElement | HTMLTextAreaElement;
         field.focus();
-        if (field.tagName === "TEXTAREA") {
+        if (field.matches("input, textarea")) {
           field.setSelectionRange(field.value.length, field.value.length);
           return field.value;
         }
@@ -174,8 +174,8 @@ test("Firefox package rewrites pages, persists settings, edits fields, and answe
         return field.textContent ?? "";
       });
       const word = await chooseFirstSuggestion(page);
-      await expect.poll(() => page.$eval(selector, (node) => node.tagName === "TEXTAREA"
-        ? (node as HTMLTextAreaElement).value : node.textContent)).toBe(word + original.slice(original.indexOf(" ")));
+      await expect.poll(() => page.$eval(selector, (node) => node.matches("input, textarea")
+        ? (node as HTMLInputElement | HTMLTextAreaElement).value : node.textContent)).toBe(word + original.slice(original.indexOf(" ")));
     }
     await page.focus("#editor-password");
     await page.waitForFunction(() => !document.querySelector("[data-typoly-editor-overlay]")?.shadowRoot?.querySelector("[data-typoly-issue-id]"));

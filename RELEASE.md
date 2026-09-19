@@ -68,7 +68,7 @@ the actual toolbar popup manually for the store listing.
 
 Verified on macOS with Node 24.20.0 and npm 11.19.0:
 
-- All `npm run check` stages pass: TypeScript, ESLint, 160 unit/component tests,
+- All `npm run check` stages pass: TypeScript, ESLint, 164 unit/component tests,
   browser integrations, both release validators, and deterministic packaging.
   Set `TYPOLY_FIREFOX_EXECUTABLE` to the installed pinned Firefox executable;
   Puppeteer's default Firefox executable is not installed in the local cache.
@@ -76,6 +76,9 @@ Verified on macOS with Node 24.20.0 and npm 11.19.0:
 - Three Firefox integration tests pass on Firefox 140.0 and 156.0, including
   input, textarea, Google-style search field, contenteditable, toolbar title,
   popup, and Docs fixture checks.
+- Cross-browser editor checks cover opt-in suggestions with native spellcheck
+  disabled on text inputs, textareas, and a parent of simple editable content.
+  Sensitive and complex fields remain excluded with the same setting.
 - Live Google Search verified in a temporary Chrome profile: underlines, a
   clicked suggestion, and replacement work with Google's `spellcheck="false"`
   textarea. Its native spellcheck setting is preserved; no search was submitted.

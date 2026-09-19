@@ -533,7 +533,7 @@ test("real Chrome loads MV3 and keeps popup, tabs, frames, and mutations control
     inputState = await waitForEditableState(first, extension.id, "editor-input", 0);
     expect(inputState.opportunities.some((opportunity) => opportunity.start === chosenOpportunity.start)).toBe(false);
 
-    for (const selector of ["#editor-textarea", "#editor-search"]) {
+    for (const selector of ["#editor-textarea", "#editor-search", "#editor-no-spellcheck"]) {
       await focusNativeEditor(first, selector);
       const textareaState = await waitForEditableState(first, extension.id, selector.slice(1), 1);
       expect(await first.$eval(selector, (node) => (node as HTMLTextAreaElement).value)).toBe(textareaText);
@@ -637,14 +637,13 @@ test("real Chrome loads MV3 and keeps popup, tabs, frames, and mutations control
     expect(performance.now() - longFieldStarted).toBeLessThan(3_000);
     expect(await first.$eval("#editor-long", (node) => (node as HTMLTextAreaElement).value.length)).toBe(50_000);
 
-    for (const selector of ["#editor-password", "#editor-sensitive", "#editor-no-spellcheck", "#editor-complex"]) {
+    for (const selector of ["#editor-password", "#editor-sensitive", "#editor-complex"]) {
       await first.focus(selector);
       await waitForEditableState(first, extension.id, null, 0);
       expect(await overlayIssueCount(first)).toBe(0);
     }
     expect(await first.$eval("#editor-password", (node) => (node as HTMLInputElement).value)).toBe("work people");
     expect(await first.$eval("#editor-sensitive", (node) => (node as HTMLInputElement).value)).toBe("work@example.com");
-    expect(await first.$eval("#editor-no-spellcheck", (node) => (node as HTMLInputElement).value)).toBe("work people");
     expect(await first.$eval("#editor-complex", (node) => node.textContent)).toBe("work people");
 
     await first.evaluate(() => document.querySelector<HTMLElement>("#editor-shadow-host")

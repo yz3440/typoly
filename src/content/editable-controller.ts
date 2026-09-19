@@ -90,7 +90,7 @@ const SENSITIVE_INPUT_MODES = new Set(["decimal", "email", "numeric", "tel", "ur
 const SENSITIVE_NAME = /(?:^|[-_\s])(card|cc|cvc|cvv|otp|pass(?:code|word)?|pin|secret|security|ssn|token)(?:$|[-_\s])/iu;
 const ELIGIBILITY_ATTRIBUTES = [
   "aria-hidden", "aria-label", "autocomplete", "class", "contenteditable", "data-lexical-editor",
-  "data-slate-editor", "disabled", "hidden", "id", "inert", "inputmode", "name", "readonly", "role", "spellcheck", "style", "type",
+  "data-slate-editor", "disabled", "hidden", "id", "inert", "inputmode", "name", "readonly", "style", "type",
 ];
 const DEFAULT_DEBOUNCE_MS = 120;
 const MAX_RENDERED_OPPORTUNITIES = 250;
@@ -876,9 +876,8 @@ export class EditableController {
   private isEligibleEditor(element: HTMLElement): element is EditableElement {
     if (isGoogleDocs(this.document) && element.closest(DOCS_EDITOR_SELECTOR)) return false;
     if (element.ownerDocument !== this.document || element.getRootNode() !== this.document) return false;
-    if (!this.isTopLevelDocument() || this.isHiddenOrInert(element)
-      || (this.hasSpellcheckDisabled(element) && !this.isSearchControl(element))
-      || this.isSensitive(element)) return false;
+    // Native spellcheck preferences are independent of Typoly's opt-in assistance.
+    if (!this.isTopLevelDocument() || this.isHiddenOrInert(element) || this.isSensitive(element)) return false;
     if (element.matches(COMPLEX_EDITOR_SELECTOR) || element.closest(COMPLEX_EDITOR_SELECTOR)) return false;
     for (let parent = element.parentElement; parent; parent = parent.parentElement) {
       if (isEditableAttribute(parent)) return false;
@@ -913,22 +912,6 @@ export class EditableController {
       }
     }
     return false;
-  }
-
-  private hasSpellcheckDisabled(element: HTMLElement): boolean {
-    for (let current: HTMLElement | null = element; current; current = current.parentElement) {
-      if (current.getAttribute("spellcheck")?.trim().toLowerCase() === "false") return true;
-    }
-    return false;
-  }
-
-  private isSearchControl(element: HTMLElement): boolean {
-    // Search sites disable native spellchecking to provide their own suggestions.
-    // Allow opt-in Writing Assist in these controls, subject to all other exclusions.
-    if (!this.isControl(element)) return false;
-    return (element instanceof this.window.HTMLInputElement && element.type === "search")
-      || element.matches('[role~="searchbox"]')
-      || element.closest('search, [role~="search"]') !== null;
   }
 
   private isSensitive(element: HTMLElement): boolean {

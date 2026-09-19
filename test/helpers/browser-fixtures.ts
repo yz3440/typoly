@@ -12,16 +12,18 @@ export function editorMarkup(): string {
     button { all: unset !important; background: rgb(255 0 255) !important; color: rgb(0 128 0) !important; font-size: 48px !important; }
   </style>
   <input id="editor-input" type="text" value="${inputText}">
-  <textarea id="editor-textarea">${textareaText}</textarea>
+  <textarea id="editor-textarea" spellcheck="false">${textareaText}</textarea>
   <form role="search">
     <textarea id="editor-search" name="q" role="combobox" aria-autocomplete="both"
       autocomplete="off" spellcheck="false">${textareaText}</textarea>
   </form>
-  <div id="editor-contenteditable" contenteditable="true">${contenteditableText}</div>
-  <input id="editor-password" type="password" value="work people">
-  <input id="editor-sensitive" type="email" value="work@example.com">
-  <input id="editor-no-spellcheck" type="text" spellcheck="false" value="work people">
-  <div id="editor-complex" class="ProseMirror" contenteditable="true">work people</div>
+  <div spellcheck="false">
+    <div id="editor-contenteditable" contenteditable="true">${contenteditableText}</div>
+  </div>
+  <input id="editor-password" type="password" spellcheck="false" value="work people">
+  <input id="editor-sensitive" type="email" spellcheck="false" value="work@example.com">
+  <input id="editor-no-spellcheck" type="text" spellcheck="false" value="${textareaText}">
+  <div id="editor-complex" class="ProseMirror" contenteditable="true" spellcheck="false">work people</div>
   <div id="editor-shadow-host"></div>
   <script>
     document.querySelector("#editor-shadow-host").attachShadow({ mode: "open" }).innerHTML =

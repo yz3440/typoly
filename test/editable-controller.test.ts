@@ -233,32 +233,52 @@ describe("EditableController", () => {
   });
 
   it.each([
+    ["plain text input", "<input id='target' spellcheck='false' value='work people '>"],
+    ["plain textarea", "<textarea id='target' spellcheck='false'>work people </textarea>"],
+    ["non-search combobox", "<input id='target' role='combobox' spellcheck='false' value='work people '>"],
+    ["inherited spellcheck preference", "<div spellcheck='false'><input id='target' value='work people '></div>"],
+    ["simple contenteditable", "<div id='target' contenteditable spellcheck='false'>work people </div>"],
+    ["contenteditable with inherited preference", "<div spellcheck='false'><div id='target' contenteditable>work people </div></div>"],
     ["native search input", "<input id='target' type='search' spellcheck='false' value='work people '>"],
     ["Google-style search textarea", "<form role='search'><textarea id='target' name='q' role='combobox' autocomplete='off' aria-autocomplete='both' spellcheck='false'>work people </textarea></form>"],
     ["searchbox role", "<input id='target' role='searchbox' spellcheck='false' value='work people '>"],
     ["search landmark", "<search spellcheck='false'><input id='target' value='work people '></search>"],
-  ])("offers opt-in suggestions in a %s with native spellchecking disabled", (_label, html) => {
+  ])("offers opt-in suggestions for %s with native spellchecking disabled", (_label, html) => {
     const { dom, controller } = setup(html);
-    const field = dom.window.document.querySelector<HTMLInputElement | HTMLTextAreaElement>("#target")!;
-    focusAtEnd(field);
+    const field = dom.window.document.querySelector<HTMLElement>("#target")!;
+    const control = field instanceof dom.window.HTMLInputElement || field instanceof dom.window.HTMLTextAreaElement
+      ? field : null;
+    const focusAt = (end: boolean) => {
+      field.focus();
+      if (control) {
+        const offset = end ? control.value.length : 0;
+        control.setSelectionRange(offset, offset);
+      } else {
+        const selection = dom.window.getSelection()!;
+        selection.selectAllChildren(field);
+        if (end) selection.collapseToEnd();
+        else selection.collapseToStart();
+      }
+    };
+    focusAt(true);
     expect(controller.getActiveEditor()).toBe(field);
     expect(controller.getOpportunities().map(({ original }) => original)).toEqual(["work", "people"]);
-    expect(field.value).toBe("work people ");
+    expect(control?.value ?? field.textContent).toBe("work people ");
 
     const onInput = vi.fn();
     field.addEventListener("input", onInput);
-    field.setSelectionRange(0, 0);
+    focusAt(false);
     field.dispatchEvent(new dom.window.KeyboardEvent("keydown", { key: "Enter", altKey: true, bubbles: true }));
     const candidate = overlay(dom.window.document).querySelector<HTMLButtonElement>("[data-typoly-candidate]")!;
     candidate.click();
-    expect(["wrok people ", "wrk people "]).toContain(field.value);
+    expect(["wrok people ", "wrk people "]).toContain(control?.value ?? field.textContent);
     expect(onInput).toHaveBeenCalledOnce();
     expect(field.closest("[spellcheck]")?.getAttribute("spellcheck")).toBe("false");
     controller.destroy();
     dom.window.close();
   });
 
-  it("keeps search assistance opt-in and ends the session when its search role is removed", async () => {
+  it("keeps Writing Assist opt-in and independent of native spellcheck and search roles", async () => {
     const { dom, controller } = setup(
       "<form role='search'><textarea spellcheck='false'>work people </textarea></form>",
       { settings: { ...SETTINGS, writingSuggestions: false } },
@@ -270,7 +290,15 @@ describe("EditableController", () => {
     expect(controller.getActiveEditor()).toBe(field);
 
     dom.window.document.querySelector("form")!.removeAttribute("role");
+    field.setAttribute("spellcheck", "true");
     await new Promise((resolve) => dom.window.setTimeout(resolve, 0));
+    field.setAttribute("spellcheck", "false");
+    field.dispatchEvent(new dom.window.InputEvent("input", { bubbles: true }));
+    await controller.whenIdle();
+    expect(controller.getActiveEditor()).toBe(field);
+    expect(controller.getOpportunities()).toHaveLength(2);
+
+    controller.updateSettings({ ...SETTINGS, writingSuggestions: false });
     expect(controller.getActiveEditor()).toBeNull();
     expect(dom.window.document.querySelector("[data-typoly-editor-overlay]")).toBeNull();
     expect(field.value).toBe("work people ");
@@ -279,13 +307,11 @@ describe("EditableController", () => {
   });
 
   it.each([
-    ["password input", "<input id='target' type='password' value='work'>", "#target"],
+    ["password input", "<input id='target' type='password' spellcheck='false' value='work'>", "#target"],
     ["email input", "<input id='target' type='email' value='work'>", "#target"],
     ["readonly input", "<input id='target' readonly value='work'>", "#target"],
     ["disabled textarea", "<textarea id='target' disabled>work</textarea>", "#target"],
-    ["spellcheck opt-out", "<textarea id='target' spellcheck='false'>work</textarea>", "#target"],
-    ["non-search combobox opt-out", "<input id='target' role='combobox' spellcheck='false' value='work'>", "#target"],
-    ["password in search landmark", "<form role='search'><input id='target' type='password' value='work'></form>", "#target"],
+    ["password in search landmark", "<form role='search'><input id='target' type='password' spellcheck='false' value='work'></form>", "#target"],
     ["sensitive search control", "<input id='target' type='search' autocomplete='one-time-code' spellcheck='false' value='work'>", "#target"],
     ["readonly search textarea", "<form role='search'><textarea id='target' readonly spellcheck='false'>work</textarea></form>", "#target"],
     ["inert ancestor", "<div inert><textarea id='target'>work</textarea></div>", "#target"],
@@ -293,7 +319,7 @@ describe("EditableController", () => {
     ["sensitive autocomplete", "<input id='target' autocomplete='one-time-code' value='work'>", "#target"],
     ["account autocomplete", "<input id='target' autocomplete='username' value='work'>", "#target"],
     ["sensitive input mode", "<input id='target' inputmode='numeric' value='work'>", "#target"],
-    ["sensitive name", "<input id='target' name='api-token' value='work'>", "#target"],
+    ["sensitive name", "<input id='target' name='api-token' spellcheck='false' value='work'>", "#target"],
     ["complex contenteditable", "<div id='target' contenteditable tabindex='0'><p>work</p></div>", "#target"],
     ["nested contenteditable", "<div contenteditable><div id='target' contenteditable tabindex='0'>work</div></div>", "#target"],
     ["ProseMirror", "<div id='target' class='ProseMirror' contenteditable tabindex='0'>work</div>", "#target"],
