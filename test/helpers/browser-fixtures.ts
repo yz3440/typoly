@@ -13,6 +13,10 @@ export function editorMarkup(): string {
   </style>
   <input id="editor-input" type="text" value="${inputText}">
   <textarea id="editor-textarea">${textareaText}</textarea>
+  <form role="search">
+    <textarea id="editor-search" name="q" role="combobox" aria-autocomplete="both"
+      autocomplete="off" spellcheck="false">${textareaText}</textarea>
+  </form>
   <div id="editor-contenteditable" contenteditable="true">${contenteditableText}</div>
   <input id="editor-password" type="password" value="work people">
   <input id="editor-sensitive" type="email" value="work@example.com">

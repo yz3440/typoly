@@ -533,32 +533,34 @@ test("real Chrome loads MV3 and keeps popup, tabs, frames, and mutations control
     inputState = await waitForEditableState(first, extension.id, "editor-input", 0);
     expect(inputState.opportunities.some((opportunity) => opportunity.start === chosenOpportunity.start)).toBe(false);
 
-    await focusNativeEditor(first, "#editor-textarea");
-    const textareaState = await waitForEditableState(first, extension.id, "editor-textarea", 1);
-    expect(await first.$eval("#editor-textarea", (node) => (node as HTMLTextAreaElement).value)).toBe(textareaText);
-    expect(await overlayIssueCount(first)).toBeGreaterThan(0);
-    expect(await first.evaluate(() => document.querySelector<HTMLElement>("[data-typoly-editor-overlay]")
-      ?.shadowRoot?.querySelector("[data-typoly-mirror]")?.textContent?.includes("hello work people"))).toBe(true);
-    const keyboardOpportunity = textareaState.opportunities.find(({ start, end }) => start <= 0 && end >= 0);
-    assert(keyboardOpportunity);
-    await first.keyboard.down("Alt");
-    await first.keyboard.press("Enter");
-    await first.keyboard.up("Alt");
-    await first.waitForFunction(() => Boolean(document.querySelector<HTMLElement>("[data-typoly-editor-overlay]")
-      ?.shadowRoot?.querySelector("[data-typoly-suggestion-card]")));
-    const keyboardCandidate = await first.evaluate(() => {
-      const shadow = document.querySelector<HTMLElement>("[data-typoly-editor-overlay]")?.shadowRoot;
-      return shadow?.activeElement?.getAttribute("data-typoly-candidate") ?? null;
-    });
-    assert(keyboardCandidate);
-    await first.keyboard.press("Enter");
-    const keyboardTextareaText = textareaText.slice(0, keyboardOpportunity.start)
-      + keyboardCandidate
-      + textareaText.slice(keyboardOpportunity.end);
-    await first.waitForFunction((expected) => {
-      const editor = document.querySelector<HTMLTextAreaElement>("#editor-textarea");
-      return editor?.value === expected && document.activeElement === editor;
-    }, {}, keyboardTextareaText);
+    for (const selector of ["#editor-textarea", "#editor-search"]) {
+      await focusNativeEditor(first, selector);
+      const textareaState = await waitForEditableState(first, extension.id, selector.slice(1), 1);
+      expect(await first.$eval(selector, (node) => (node as HTMLTextAreaElement).value)).toBe(textareaText);
+      expect(await overlayIssueCount(first)).toBeGreaterThan(0);
+      expect(await first.evaluate(() => document.querySelector<HTMLElement>("[data-typoly-editor-overlay]")
+        ?.shadowRoot?.querySelector("[data-typoly-mirror]")?.textContent?.includes("hello work people"))).toBe(true);
+      const keyboardOpportunity = textareaState.opportunities.find(({ start, end }) => start <= 0 && end >= 0);
+      assert(keyboardOpportunity);
+      await first.keyboard.down("Alt");
+      await first.keyboard.press("Enter");
+      await first.keyboard.up("Alt");
+      await first.waitForFunction(() => Boolean(document.querySelector<HTMLElement>("[data-typoly-editor-overlay]")
+        ?.shadowRoot?.querySelector("[data-typoly-suggestion-card]")));
+      const keyboardCandidate = await first.evaluate(() => {
+        const shadow = document.querySelector<HTMLElement>("[data-typoly-editor-overlay]")?.shadowRoot;
+        return shadow?.activeElement?.getAttribute("data-typoly-candidate") ?? null;
+      });
+      assert(keyboardCandidate);
+      await first.keyboard.press("Enter");
+      const keyboardTextareaText = textareaText.slice(0, keyboardOpportunity.start)
+        + keyboardCandidate
+        + textareaText.slice(keyboardOpportunity.end);
+      await first.waitForFunction((selector, expected) => {
+        const editor = document.querySelector<HTMLTextAreaElement>(selector);
+        return editor?.value === expected && document.activeElement === editor;
+      }, {}, selector, keyboardTextareaText);
+    }
 
     await first.focus("#editor-contenteditable");
     await waitForEditableState(first, extension.id, "editor-contenteditable", 1);

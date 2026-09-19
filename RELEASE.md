@@ -68,11 +68,17 @@ the actual toolbar popup manually for the store listing.
 
 Verified on macOS with Node 24.20.0 and npm 11.19.0:
 
-- `npm run check` passes: TypeScript, ESLint, 151 unit/component tests, browser
-  integrations, both release validators, and deterministic packaging.
+- All `npm run check` stages pass: TypeScript, ESLint, 160 unit/component tests,
+  browser integrations, both release validators, and deterministic packaging.
+  Set `TYPOLY_FIREFOX_EXECUTABLE` to the installed pinned Firefox executable;
+  Puppeteer's default Firefox executable is not installed in the local cache.
 - Three Chrome integration tests pass against the packaged Chrome extension.
 - Three Firefox integration tests pass on Firefox 140.0 and 156.0, including
-  input, textarea, contenteditable, toolbar title, popup, and Docs fixture checks.
+  input, textarea, Google-style search field, contenteditable, toolbar title,
+  popup, and Docs fixture checks.
+- Live Google Search verified in a temporary Chrome profile: underlines, a
+  clicked suggestion, and replacement work with Google's `spellcheck="false"`
+  textarea. Its native spellcheck setting is preserved; no search was submitted.
 - Both release validators pass. Mozilla web-ext 10.6.0 reports zero errors and
   three reviewed warnings documented in `REVIEWER.md`.
 - A fresh extraction plus `npm ci --offline` and `npm run package:firefox`

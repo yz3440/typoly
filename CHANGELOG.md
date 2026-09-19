@@ -4,6 +4,8 @@ Release history for Typoly, spell check for people who prefer typos.
 
 ## [2.1.0] - Unreleased
 
+- Fix Writing Assist in search fields such as Google's search box when native
+  spellchecking is disabled, while preserving opt-in and sensitive-field exclusions.
 - Add independently selectable English, French, and Spanish dictionaries for
   page replacements and Writing Assist, with accented Latin word handling.
 - Preserve English on settings migration; update pages and suggestions immediately

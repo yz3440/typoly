@@ -161,7 +161,7 @@ test("Firefox package rewrites pages, persists settings, edits fields, and answe
     });
     const chosen = await chooseFirstSuggestion(page);
     await page.waitForFunction((word) => (document.querySelector("#editor-input") as HTMLInputElement).value.includes(word), {}, chosen);
-    for (const selector of ["#editor-textarea", "#editor-contenteditable"]) {
+    for (const selector of ["#editor-textarea", "#editor-search", "#editor-contenteditable"]) {
       const original = await page.$eval(selector, (node) => {
         const field = node as HTMLTextAreaElement;
         field.focus();

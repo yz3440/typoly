@@ -233,11 +233,61 @@ describe("EditableController", () => {
   });
 
   it.each([
+    ["native search input", "<input id='target' type='search' spellcheck='false' value='work people '>"],
+    ["Google-style search textarea", "<form role='search'><textarea id='target' name='q' role='combobox' autocomplete='off' aria-autocomplete='both' spellcheck='false'>work people </textarea></form>"],
+    ["searchbox role", "<input id='target' role='searchbox' spellcheck='false' value='work people '>"],
+    ["search landmark", "<search spellcheck='false'><input id='target' value='work people '></search>"],
+  ])("offers opt-in suggestions in a %s with native spellchecking disabled", (_label, html) => {
+    const { dom, controller } = setup(html);
+    const field = dom.window.document.querySelector<HTMLInputElement | HTMLTextAreaElement>("#target")!;
+    focusAtEnd(field);
+    expect(controller.getActiveEditor()).toBe(field);
+    expect(controller.getOpportunities().map(({ original }) => original)).toEqual(["work", "people"]);
+    expect(field.value).toBe("work people ");
+
+    const onInput = vi.fn();
+    field.addEventListener("input", onInput);
+    field.setSelectionRange(0, 0);
+    field.dispatchEvent(new dom.window.KeyboardEvent("keydown", { key: "Enter", altKey: true, bubbles: true }));
+    const candidate = overlay(dom.window.document).querySelector<HTMLButtonElement>("[data-typoly-candidate]")!;
+    candidate.click();
+    expect(["wrok people ", "wrk people "]).toContain(field.value);
+    expect(onInput).toHaveBeenCalledOnce();
+    expect(field.closest("[spellcheck]")?.getAttribute("spellcheck")).toBe("false");
+    controller.destroy();
+    dom.window.close();
+  });
+
+  it("keeps search assistance opt-in and ends the session when its search role is removed", async () => {
+    const { dom, controller } = setup(
+      "<form role='search'><textarea spellcheck='false'>work people </textarea></form>",
+      { settings: { ...SETTINGS, writingSuggestions: false } },
+    );
+    const field = dom.window.document.querySelector("textarea")!;
+    focusAtEnd(field);
+    expect(controller.getActiveEditor()).toBeNull();
+    controller.updateSettings(SETTINGS);
+    expect(controller.getActiveEditor()).toBe(field);
+
+    dom.window.document.querySelector("form")!.removeAttribute("role");
+    await new Promise((resolve) => dom.window.setTimeout(resolve, 0));
+    expect(controller.getActiveEditor()).toBeNull();
+    expect(dom.window.document.querySelector("[data-typoly-editor-overlay]")).toBeNull();
+    expect(field.value).toBe("work people ");
+    controller.destroy();
+    dom.window.close();
+  });
+
+  it.each([
     ["password input", "<input id='target' type='password' value='work'>", "#target"],
     ["email input", "<input id='target' type='email' value='work'>", "#target"],
     ["readonly input", "<input id='target' readonly value='work'>", "#target"],
     ["disabled textarea", "<textarea id='target' disabled>work</textarea>", "#target"],
     ["spellcheck opt-out", "<textarea id='target' spellcheck='false'>work</textarea>", "#target"],
+    ["non-search combobox opt-out", "<input id='target' role='combobox' spellcheck='false' value='work'>", "#target"],
+    ["password in search landmark", "<form role='search'><input id='target' type='password' value='work'></form>", "#target"],
+    ["sensitive search control", "<input id='target' type='search' autocomplete='one-time-code' spellcheck='false' value='work'>", "#target"],
+    ["readonly search textarea", "<form role='search'><textarea id='target' readonly spellcheck='false'>work</textarea></form>", "#target"],
     ["inert ancestor", "<div inert><textarea id='target'>work</textarea></div>", "#target"],
     ["hidden ancestor", "<div hidden><textarea id='target'>work</textarea></div>", "#target"],
     ["sensitive autocomplete", "<input id='target' autocomplete='one-time-code' value='work'>", "#target"],
