@@ -1,4 +1,6 @@
 import { browserBuild, parseBrowserTarget } from "./lib/browser-target.ts";
+import { LANGUAGE_SOURCE_FILES, LIBREOFFICE_DIRECTORY } from "./lib/language-corpus.ts";
+import { LANGUAGES } from "../src/shared/languages.ts";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { access, readFile, readdir, stat } from "node:fs/promises";
@@ -374,7 +376,7 @@ assert.deepEqual(contentScripts[1], {
   matches: ["http://*/*", "https://*/*"], js: ["content.js"], run_at: "document_idle",
 });
 assert.deepEqual(manifest.web_accessible_resources, [{
-  resources: ["assets/corpus.json.gz", "assets/editor.css"],
+  resources: ["assets/corpus.json.gz", "assets/corpus-fr.json.gz", "assets/corpus-es.json.gz", "assets/editor.css"],
   matches: ["http://*/*", "https://*/*"],
   ...(browser === "chrome" ? { use_dynamic_url: true } : {}),
 }], "Only the packaged corpus and editor stylesheet may be web accessible");
@@ -401,6 +403,7 @@ const referencedAssets = new Set<string>([
   "assets/corpus.json.gz", "assets/editor.css", "background.js", "LICENSE", ...runtimeActionIcons,
 ]);
 for (const asset of referencedAssets) await access(path.join(extensionRoot, asset));
+const languageSourcePaths = LANGUAGE_SOURCE_FILES.map((filename) => `sources/libreoffice-autocorr/${filename}`);
 assert.deepEqual(extensionFiles, [
   "LICENSE",
   "THIRD_PARTY_NOTICES.txt",
@@ -414,6 +417,8 @@ assert.deepEqual(extensionFiles, [
   "action-icon-neutral-24.png",
   "action-icon-neutral-32.png",
   "assets/corpus.json.gz",
+  "assets/corpus-fr.json.gz",
+  "assets/corpus-es.json.gz",
   "assets/editor.css",
   "assets/popup.css",
   "assets/popup.js",
@@ -426,7 +431,14 @@ assert.deepEqual(extensionFiles, [
   "icon-48.png",
   "manifest.json",
   "popup.html",
-]);
+  ...languageSourcePaths,
+].sort());
+for (const filename of LANGUAGE_SOURCE_FILES) {
+  assert.deepEqual(await readFile(path.join(extensionRoot, "sources", "libreoffice-autocorr", filename)),
+    await readFile(path.join(repositoryRoot, LIBREOFFICE_DIRECTORY, filename)), `Packaged language source differs: ${filename}`);
+}
+const notices = await readFile(path.join(extensionRoot, "THIRD_PARTY_NOTICES.txt"), "utf8");
+assert(notices.includes("MPL-2.0") && notices.includes("sources/libreoffice-autocorr"), "Language source and license notices are required");
 await validateActionIcons();
 
 const popupHtml = await readFile(path.join(extensionRoot, "popup.html"), "utf8");
@@ -559,7 +571,13 @@ assert((await stat(path.join(extensionRoot, "background.js"))).size <= 5 * 1024,
   "Background service worker exceeds 5 KiB");
 assert((await stat(path.join(extensionRoot, "assets", "corpus.json.gz"))).size <= 450 * 1024,
   "Compressed corpus exceeds 450 KiB");
-assert.deepEqual(extensionFiles.filter((name) => name.endsWith(".gz")), ["assets/corpus.json.gz"]);
+assert.deepEqual(extensionFiles.filter((name) => name.endsWith(".gz")), LANGUAGES.map(({ path }) => path).sort());
+for (const language of LANGUAGES) {
+  const bytes = await readFile(path.join(extensionRoot, language.path));
+  assert.deepEqual(bytes, await readFile(path.join(repositoryRoot, ".generated", path.basename(language.path))),
+    `Packaged ${language.id} dictionary must match generated data`);
+  assert(bytes.length <= (language.id === "en" ? 450 : 20) * 1024, `${language.id} dictionary exceeds its size budget`);
+}
 assert.match(contentSource, /assets\/corpus\.json\.gz/u, "Content bridge must load the packaged corpus path");
 assert.match(contentSource, /assets\/editor\.css/u, "Content bridge must load the packaged editor stylesheet path");
 assert.equal((popupSource.match(/\bfetch\b/gu) ?? []).length, 0, "Popup must not contain fetch");

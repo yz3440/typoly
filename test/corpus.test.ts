@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 import { gzipSync, gunzipSync, strFromU8, strToU8 } from "fflate";
+import { buildLibreOfficeCorpus, LIBREOFFICE_DIRECTORY } from "../scripts/lib/language-corpus.ts";
 
 import {
   buildCorpusFromTyposDictionary,
@@ -22,6 +23,19 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dictionaryPath = path.join(root, "third_party", "typos-dict-1.49.0", "words.csv");
 
 describe("corpus generation", () => {
+  it.each(["fr", "es"] as const)("rebuilds the %s pack from pinned, attributed source data", async (language) => {
+    const directory = path.join(root, LIBREOFFICE_DIRECTORY);
+    const xml = await readFile(path.join(directory, `${language}.xml`));
+    const selected = await readFile(path.join(directory, `selected-${language}.csv`), "utf8");
+    const generated = buildLibreOfficeCorpus(language, xml, selected);
+    expect(await readFile(path.join(root, ".generated", `corpus-${language}.json.gz`)))
+      .toEqual(Buffer.from(gzipSync(strToU8(formatCompactCorpus(generated.entries)), { level: 9, mtime: 0 })));
+    expect(() => buildLibreOfficeCorpus(language, xml, selected + "invented,example\n")).toThrow(/upstream data/u);
+    expect(() => buildLibreOfficeCorpus(language, Uint8Array.of(0), selected)).toThrow(/SHA-256/u);
+    const words = generated.entries.flatMap(([source, , pairs]) => [source, ...pairs.map(([typo]) => typo)]);
+    for (const rejected of ["charriot", "atrapper", "cojer", "garage", "ano"]) expect(words).not.toContain(rejected);
+  });
+
   it("verifies the pinned source hash", async () => {
     const bytes = await readFile(dictionaryPath);
     expect(sha256(bytes)).toBe(TYPOS_DICT_WORDS_SHA256);

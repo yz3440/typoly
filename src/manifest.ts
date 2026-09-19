@@ -1,3 +1,5 @@
+import { LANGUAGES } from "./shared/languages.ts";
+
 export type BrowserTarget = "chrome" | "firefox";
 
 export function createManifest(browser: BrowserTarget = "chrome") {
@@ -31,7 +33,7 @@ export function createManifest(browser: BrowserTarget = "chrome") {
       ? { service_worker: "background.js" }
       : { scripts: ["background.js"], persistent: false },
     web_accessible_resources: [{
-      resources: ["assets/corpus.json.gz", "assets/editor.css"],
+      resources: [...LANGUAGES.map(({ path }) => path), "assets/editor.css"],
       matches: ["http://*/*", "https://*/*"],
       ...(browser === "chrome" ? { use_dynamic_url: true } : {}),
     }],

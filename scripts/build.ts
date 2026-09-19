@@ -5,6 +5,8 @@ import { clearInterval, clearTimeout, setInterval, setTimeout } from "node:timer
 import { fileURLToPath } from "node:url";
 
 import { createManifest } from "../src/manifest.ts";
+import { LANGUAGES } from "../src/shared/languages.ts";
+import { LANGUAGE_SOURCE_FILES, LIBREOFFICE_DIRECTORY } from "./lib/language-corpus.ts";
 import { browserBuild, parseBrowserTarget } from "./lib/browser-target.ts";
 
 type BuildTarget = "background" | "content" | "popup" | "google-docs";
@@ -35,7 +37,14 @@ for (const name of [
   await cp(path.join(repositoryRoot, "static", name), path.join(extensionRoot, name));
 }
 await cp(path.join(repositoryRoot, "LICENSE"), path.join(extensionRoot, "LICENSE"));
-await cp(path.join(repositoryRoot, ".generated", "corpus.json.gz"), path.join(extensionRoot, "assets", "corpus.json.gz"));
+for (const language of LANGUAGES) {
+  await cp(path.join(repositoryRoot, ".generated", path.basename(language.path)), path.join(extensionRoot, language.path));
+}
+await mkdir(path.join(extensionRoot, "sources", "libreoffice-autocorr"), { recursive: true });
+for (const filename of LANGUAGE_SOURCE_FILES) {
+  await cp(path.join(repositoryRoot, LIBREOFFICE_DIRECTORY, filename),
+    path.join(extensionRoot, "sources", "libreoffice-autocorr", filename));
+}
 await writeFile(path.join(extensionRoot, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
 
 function startTarget(target: BuildTarget) {

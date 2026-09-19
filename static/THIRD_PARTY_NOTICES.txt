@@ -35,6 +35,31 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
+French and Spanish autocorrection data
+-------------------------------------
+
+LibreOffice 26.2.5.2 core autocorrection lists
+Commit: cd7284b4cbbfeb507e630c1aac019f4157393acb
+https://github.com/LibreOffice/core/tree/cd7284b4cbbfeb507e630c1aac019f4157393acb/extras/source/autocorr/lang
+Copyright © 2000–2026 LibreOffice contributors.
+Portions copyright © 2000–2011 Oracle and/or its affiliates.
+
+Licensed under the Mozilla Public License, v. 2.0 (MPL-2.0).
+Typoly modified these lists on September 19, 2026 by selecting spelling errors,
+normalizing, reversing, deduplicating, sorting, and compressing them.
+These data and modifications remain MPL-2.0; separate Typoly code remains MIT.
+
+The full license and corresponding data source are included in this extension:
+sources/libreoffice-autocorr/LICENSE-MPL-2.0
+sources/libreoffice-autocorr/fr.xml
+sources/libreoffice-autocorr/es.xml
+sources/libreoffice-autocorr/selected-fr.csv
+sources/libreoffice-autocorr/selected-es.csv
+sources/libreoffice-autocorr/SOURCE.md
+
+See SOURCE.md for attribution, hashes, selection criteria, and rebuild details.
+No endorsement by LibreOffice or The Document Foundation is implied.
+
 Bundled interface code
 ----------------------
 

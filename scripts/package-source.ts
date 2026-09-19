@@ -6,6 +6,7 @@ import { unzipSync, zipSync } from "fflate";
 
 import { createManifest } from "../src/manifest.ts";
 import { repositoryRoot } from "./lib/browser-target.ts";
+import { LANGUAGE_SOURCE_FILES, LIBREOFFICE_DIRECTORY } from "./lib/language-corpus.ts";
 
 // Review sources only: never sweep the working directory, local profiles, or secrets.
 const files = [
@@ -13,6 +14,8 @@ const files = [
   "README.md", "REVIEWER.md", "RELEASE.md", "CHANGELOG.md", "LICENSE", "CORPUS.md", "PERMISSIONS.md", "PRIVACY.md",
   "archive/typoly-1.0.0.crx",
   "third_party/typos-dict-1.49.0/words.csv", "third_party/typos-dict-1.49.0/LICENSE-MIT",
+  "third_party/typos-dict-1.49.0/SOURCE.md",
+  ...[...LANGUAGE_SOURCE_FILES, "upstream-license.xml"].map((filename) => `${LIBREOFFICE_DIRECTORY}/${filename}`),
 ];
 const roots = {
   src: /\.(?:ts|tsx|css|html)$/u,
