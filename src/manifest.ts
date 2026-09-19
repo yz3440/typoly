@@ -31,7 +31,7 @@ export function createManifest(browser: BrowserTarget = "chrome") {
     }],
     background: browser === "chrome"
       ? { service_worker: "background.js" }
-      : { scripts: ["background.js"], persistent: false },
+      : { scripts: ["background.js"] },
     web_accessible_resources: [{
       resources: [...LANGUAGES.map(({ path }) => path), "assets/editor.css"],
       matches: ["http://*/*", "https://*/*"],

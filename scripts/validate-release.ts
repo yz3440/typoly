@@ -365,7 +365,7 @@ for (const forbidden of ["host_permissions", "optional_permissions", "update_url
   assert.equal(forbidden in manifest, false, `Manifest must omit ${forbidden}`);
 }
 assert.deepEqual(manifest.background, browser === "chrome"
-  ? { service_worker: "background.js" } : { scripts: ["background.js"], persistent: false });
+  ? { service_worker: "background.js" } : { scripts: ["background.js"] });
 
 const contentScripts = manifest.content_scripts as Array<Record<string, unknown>>;
 assert.equal(contentScripts.length, 2);

@@ -70,7 +70,7 @@ describe("browser builds", () => {
     const firefox = createManifest("firefox");
     expect(chrome.content_scripts).toEqual(firefox.content_scripts);
     expect(firefox.permissions).toEqual(["storage"]);
-    expect(firefox.background).toEqual({ scripts: ["background.js"], persistent: false });
+    expect(firefox.background).toEqual({ scripts: ["background.js"] });
     expect(firefox).not.toHaveProperty("minimum_chrome_version");
     expect(firefox.web_accessible_resources[0]).not.toHaveProperty("use_dynamic_url");
     expect(chrome).not.toHaveProperty("browser_specific_settings");
