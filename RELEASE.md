@@ -2,8 +2,16 @@
 
 Targets: Chrome 111+ and Firefox desktop 140+. Safari and mobile are not part
 of this release. Mozilla publisher setup and complete live Google Docs acceptance are
-pending. Do not publish Firefox or activate its install link until every gate
+pending. Do not publish Firefox to Mozilla Add-ons or activate its install link until every gate
 below has evidence. Automated fixtures do not establish live Docs parity.
+
+## GitHub release
+
+[Typoly v2.1.0](https://github.com/yz3440/typoly/releases/tag/v2.1.0) packages the
+Chrome build, unsigned Firefox build, reviewer source archive, and SHA-256
+checksums. The release is accessible to users with repository access. Firefox
+store approval and the remaining manual acceptance checks are separate from
+this GitHub release. Google Docs support remains experimental.
 
 ## Build artifacts
 

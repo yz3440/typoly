@@ -2,7 +2,10 @@
 
 Release history for Typoly, spell check for people who prefer typos.
 
-## [2.1.0] - Unreleased
+## [2.1.0] - 2026-09-19
+
+GitHub release with Chrome and Firefox packages. Firefox store publication
+remains pending.
 
 - Enable Writing Assist and set both intensity defaults to 80% for new installs,
   preserving existing saved preferences.
