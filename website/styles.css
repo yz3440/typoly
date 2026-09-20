@@ -74,6 +74,17 @@ main {
   font-size: var(--meta);
   color: var(--muted);
 }
+.hero-demo {
+  width: 75%;
+  margin: 24px 0 0;
+}
+.hero-demo video,
+.hero-demo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rule-soft);
+}
 
 .install-options {
   display: flex;

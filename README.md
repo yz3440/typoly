@@ -9,6 +9,8 @@ text you write and the webpages you read. As you write, it underlines correctly
 spelled words and offers typos from a local dictionary. On webpages, it replaces
 words in visible content with misspellings.
 
+![Typoly replacing words on a webpage and suggesting typos as you write](website/assets/typoly-hero-demo.gif)
+
 ## Why prefer a typo?
 
 Spelling is a choice of tone.
@@ -26,7 +28,7 @@ spellcheck settings do not disable Typoly's suggestions
 in text/search inputs, textareas, or simple editable content. Google Docs support
 is experimental and relies on undocumented editor interfaces.
 
-| ![Typoly suggesting a misspelling for a word in a Google Doc](website/assets/typoly-writing-suggestion.gif) | ![Alternating between Typoly's misspelling suggestions and Google Docs' spelling corrections](website/assets/typoly-vs-google-doc.gif) |
+| ![Typoly suggesting a misspelling for a word in a Google Doc](website/assets/typoly-writing-suggestion-google-doc.gif) | ![Alternating between Typoly's misspelling suggestions and Google Docs' spelling corrections](website/assets/typoly-vs-google-doc.gif) |
 | :-------------------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------------------------------------------: |
 |                                           Choosing a typo                                           |                                             Using Typoly with Google Docs Spell Check                                             |
 
