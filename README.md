@@ -2,7 +2,7 @@
 
 <img src="static/icon.svg" width="96" height="96" alt="Typoly logo">
 
-**Spell check for people who prefer typos.**
+**Spell-uncheck for typo lovers.**
 
 Typoly is a browser extension that introduces deliberate misspellings into the
 text you write and the webpages you read. As you write, it underlines correctly
@@ -121,9 +121,14 @@ Source lives in `src/`, tests in `test/`, build tools in `scripts/`, and icons
 in `static/`. The pinned dictionary in `third_party/` and the original CRX in
 `archive/` are inputs to reproducibility checks, not caches. `.generated/`
 holds the compressed corpus; `dist/extension/` is the Chrome folder to load
-unpacked, and `dist/typoly-2.1.0.zip` is the distributable, containing only
+unpacked, and `dist/typoly-2.1.1-chrome.zip` is the Chrome distributable, containing only
 runtime assets, the corpus, and license notices. `website/` holds the landing
 page, privacy policy, and README media.
+
+Store publication copy and upload assets live in `publication/`. The
+[Google Chrome Web Store listing](publication/google/listing.md) and
+[Firefox Add-ons listing](publication/firefox/listing.md) contain copy-ready
+fields and records of the uploaded assets.
 
 Preact and StyleX are compiled into static files at build time. The
 `background.js` service worker (Chrome) or nonpersistent background script

@@ -9,6 +9,7 @@ import type { Plugin } from "vite";
 
 import { createManifest } from "../src/manifest.ts";
 import { browserBuild, parseBrowserTarget } from "./lib/browser-target.ts";
+import { preactNoRawHtmlPlugin } from "./lib/preact-no-raw-html.ts";
 
 const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const browser = parseBrowserTarget();
@@ -125,7 +126,7 @@ try {
       root: path.join(repositoryRoot, "src", "popup"),
       base: "./",
       publicDir: false,
-      plugins: [stylexPlugin(), preact(), stableStylesheetPlugin("assets/popup.css", "popup.html")],
+      plugins: [preactNoRawHtmlPlugin(), stylexPlugin(), preact(), stableStylesheetPlugin("assets/popup.css", "popup.html")],
       build: {
         outDir: stagingRoot,
         emptyOutDir: true,
@@ -149,7 +150,7 @@ try {
   } else if (target === "content") {
     await build({
       publicDir: false,
-      plugins: [stylexPlugin(), preact(), stableStylesheetPlugin("assets/editor.css")],
+      plugins: [preactNoRawHtmlPlugin(), stylexPlugin(), preact(), stableStylesheetPlugin("assets/editor.css")],
       build: {
         outDir: stagingRoot,
         emptyOutDir: true,

@@ -39,7 +39,7 @@ jobs:
           name: chrome-and-reviewer-sources
           path: |
             dist/typoly-*-source.zip
-            dist/typoly-2.1.0.zip
+            dist/typoly-*-chrome.zip
 
   firefox:
     runs-on: ubuntu-24.04

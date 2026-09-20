@@ -19,6 +19,6 @@ export function browserBuild(browser: BrowserTarget) {
     extensionRoot: path.join(repositoryRoot, "dist", browser === "chrome" ? "extension" : "firefox"),
     target: browser === "chrome" ? "chrome111" : "firefox140",
     browserslist: browser === "chrome" ? "Chrome >= 111" : "Firefox >= 140",
-    archiveSuffix: browser === "chrome" ? "" : "-firefox",
+    archiveSuffix: `-${browser}`,
   };
 }

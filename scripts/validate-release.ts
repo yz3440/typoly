@@ -344,7 +344,7 @@ assert.equal(hash(await readFile(path.join(repositoryRoot, "archive", "typoly-1.
 assert.equal(hash(await readFile(path.join(repositoryRoot, "third_party", "typos-dict-1.49.0", "words.csv"))), expectedDictionaryHash);
 assert.equal(hash(await readFile(path.join(repositoryRoot, "third_party", "typos-dict-1.49.0", "LICENSE-MIT"))), expectedLicenseHash);
 assert.equal(manifest.manifest_version, 3);
-assert.equal(manifest.version, "2.1.0");
+assert.equal(manifest.version, "2.1.1");
 assert.equal(packageJson.version, manifest.version);
 assert.equal(packageJson.license, "MIT");
 assert.deepEqual(await readFile(path.join(extensionRoot, "LICENSE")),
@@ -527,6 +527,8 @@ assert.equal(/virtual:stylex/u.test(`${editorCss}\n${popupCss}\n${popupSource}\n
   "StyleX development modules must not ship in the extension");
 assert.equal(runtimeStylePattern.test(`${popupSource}\n${contentSource}\n${backgroundSource}`), false,
   "StyleX runtime stylesheet injection must stay disabled");
+assert.equal(/\.innerHTML\s*=(?!=)/u.test(`${popupSource}\n${contentSource}\n${backgroundSource}\n${docsSource}`), false,
+  "Extension bundles must not contain raw HTML assignments");
 assert.equal(/(?:^|[\s"'])tailwind(?:css)?(?:[\s"'/:.-]|$)/iu
   .test(`${editorCss}\n${popupCss}\n${popupSource}\n${contentSource}\n${backgroundSource}`), false,
 "Tailwind artifacts must not ship in the extension");

@@ -1,4 +1,4 @@
-# Rebuilding Typoly 2.1.0
+# Rebuilding Typoly 2.1.1
 
 Typoly processes text locally. Neither browser build transmits page text,
 settings, or browsing activity. `PERMISSIONS.md`, `PRIVACY.md`, and `CORPUS.md`
@@ -6,16 +6,22 @@ explain the permissions, data handling, and dictionary provenance.
 
 ## Reproduce the Firefox package
 
-Use Node.js 24.20.0 and npm 11.19.0 on macOS or Ubuntu 24.04. All JavaScript
-dependencies are pinned by `package-lock.json`. From the extracted source root:
+Use Node.js 24.20.0 and npm 11.19.0 on macOS or Ubuntu 24.04. See the
+[official Node.js download page](https://nodejs.org/en/download) for installation
+guidance and previous releases. Ensure these tool versions are on `PATH` and
+verify them with `node --version` and `npm --version`. All JavaScript dependencies
+are pinned by `package-lock.json`. Extract `typoly-2.1.1-source.zip` and run the
+following commands from its root directory, containing `package.json`:
 
 ```sh
 PUPPETEER_SKIP_DOWNLOAD=true npm ci
 npm run package:firefox
 ```
 
+No separate test browser installation is required for these build commands.
+
 The resulting `dist/firefox/` contains the exact runtime files submitted to
-Mozilla; `dist/typoly-2.1.0-firefox.zip` is the upload archive. Compare unzipped
+Mozilla; `dist/typoly-2.1.1-firefox.zip` is the upload archive. Compare unzipped
 files before Mozilla signing (store-generated signature files are not build
 outputs). Builds do not embed timestamps, absolute paths, or downloaded code.
 The dictionary inputs are included in `third_party/`; generation is local.
@@ -72,12 +78,24 @@ the isolated world. The bridge has no extension APIs or network calls.
 The compatibility marker is not Typoly's extension ID. See the source comments
 for provenance and `RELEASE.md` for the live-document acceptance checklist.
 
-## Expected linter warnings
+## Raw HTML rendering and remaining linter warning
 
 `web-ext lint` reports an Android minimum-version warning for Firefox 140's
 no-data-collection declaration; this submission targets desktop Firefox only.
-It also flags two `innerHTML` assignments inside the bundled Preact renderer
-(one in each UI bundle). These are Preact's generic `dangerouslySetInnerHTML`
-branch; Typoly never supplies that property or sets HTML from page text. All
-text is rendered through Preact text children. Review these warnings alongside
-the original Preact sources and lockfile; linter errors remain release failures.
+The manifest deliberately omits `gecko_android`, preserving desktop-only
+distribution and Firefox 140 ESR support. Adding that key would opt into Android;
+raising the desktop minimum to 142 would exclude supported desktop users.
+See [Mozilla's manifest documentation](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/browser_specific_settings).
+
+Both browser builds disable Preact's unused raw HTML rendering path through
+`scripts/lib/preact-no-raw-html.ts`. This build plugin parses the pinned Preact
+module, replaces its dynamic `innerHTML` assignment with an explicit error, and
+replaces its empty-string clearing assignment with `replaceChildren()`. It
+does not sanitize, parse, or insert raw HTML through an alternative API. Normal
+text children, events, and DOM updates retain Preact's original behavior.
+
+The plugin requires exactly the expected two assignments and fails the build
+if the dependency changes. Release validation rejects remaining raw HTML
+assignments in runtime bundles. Tests check literal rendering of markup-like
+text, updates, events, unmounting, and rejection of raw HTML without invoking
+the browser's HTML setter. The source archive includes the plugin and tests.

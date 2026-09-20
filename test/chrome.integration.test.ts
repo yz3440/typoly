@@ -208,7 +208,7 @@ test("real Chrome loads MV3 and keeps popup, tabs, frames, and mutations control
       headless: true,
     });
     const extension = await waitForExtension(browser);
-    expect(extension.version).toBe("2.1.0");
+    expect(extension.version).toBe("2.1.1");
     const observeRequests = (page: Page): void => {
       page.on("request", (request) => {
         const requestUrl = request.url();

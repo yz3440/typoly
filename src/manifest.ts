@@ -6,8 +6,8 @@ export function createManifest(browser: BrowserTarget = "chrome") {
   return {
     manifest_version: 3,
     name: "Typoly",
-    description: "Spell check for people who prefer typos. Choose deliberate misspellings as you write, or add them to the webpages you read.",
-    version: "2.1.0",
+    description: "Spell-uncheck for typo lovers. Get typo suggestions as you write and browse the web slightly misspelled.",
+    version: "2.1.1",
     ...(browser === "chrome" ? { minimum_chrome_version: "111" } : {
       browser_specific_settings: { gecko: {
         id: "typoly@yufengzhao.com",

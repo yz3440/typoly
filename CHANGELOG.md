@@ -1,6 +1,16 @@
 # Changelog
 
-Release history for Typoly, spell check for people who prefer typos.
+Release history for Typoly, spell-uncheck for typo lovers.
+
+## [2.1.1] - Unreleased
+
+- Bump the extension version for Mozilla resubmission after the deleted 2.1.0
+  upload prevented reuse of that version.
+- Update the tagline and store summary.
+- Disable unused raw HTML rendering in the bundled Preact runtime, removing
+  both Firefox `innerHTML` validation warnings while retaining text rendering.
+- Add copy-ready Chrome and Firefox publication records and browser-specific
+  ZIP filenames.
 
 ## [2.1.0] - 2026-09-19
 

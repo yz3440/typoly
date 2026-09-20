@@ -1,19 +1,21 @@
-# Typoly 2.1.0 release
+# Typoly 2.1.1 release
 
 Targets: Chrome 111+ and Firefox desktop 140+. Safari and mobile are not part
-of this release. The owner reports submitting Typoly 2.1.0 to Mozilla Add-ons.
+of this release. Version 2.1.1 is prepared for Mozilla resubmission because
+version 2.1.0 was previously uploaded and deleted, and Mozilla rejected its reuse.
 Store approval, the public listing URL, and complete live Google Docs acceptance
 remain pending. Keep the Firefox install link disabled until approval, a working
 public listing, and the remaining release gates are verified. Automated fixtures
 do not establish live Docs parity.
 
-## GitHub release
+## Previous GitHub release
 
 [Typoly v2.1.0](https://github.com/yz3440/typoly/releases/tag/v2.1.0) packages the
 Chrome build, unsigned Firefox build, reviewer source archive, and SHA-256
 checksums. The release is accessible to users with repository access. Firefox
 store approval and the remaining manual acceptance checks are separate from
-this GitHub release. Google Docs support remains experimental.
+this GitHub release. Version 2.1.1 has not been published to GitHub.
+Google Docs support remains experimental.
 
 ## Build artifacts
 
@@ -21,9 +23,9 @@ Use Node 24.20.0 and npm 11.19.0. Install dependencies with `npm ci`. Install th
 test browser using `PUPPETEER_FIREFOX_VERSION=stable_156.0 npx puppeteer browsers install firefox`.
 Run `PUPPETEER_FIREFOX_VERSION=stable_156.0 npm run check`.
 
-- `dist/typoly-2.1.0.zip`: Chrome Web Store upload.
-- `dist/typoly-2.1.0-firefox.zip`: Mozilla Add-ons upload.
-- `dist/typoly-2.1.0-source.zip`: private Mozilla reviewer source submission.
+- `dist/typoly-2.1.1-chrome.zip`: Chrome Web Store upload.
+- `dist/typoly-2.1.1-firefox.zip`: Mozilla Add-ons upload.
+- `dist/typoly-2.1.1-source.zip`: private Mozilla reviewer source submission.
 
 CI tests Firefox 140.0 and pinned stable 156.0. Upgrade the stable pin deliberately.
 Rebuild and attach matching source for every Firefox version. Retain the three
@@ -96,8 +98,8 @@ Verified on macOS with Node 24.20.0 and npm 11.19.0:
 - Live Google Search verified in a temporary Chrome profile: underlines, a
   clicked suggestion, and replacement work with Google's `spellcheck="false"`
   textarea. Its native spellcheck setting is preserved; no search was submitted.
-- Both release validators pass. Mozilla web-ext 10.6.0 reports zero errors and
-  three reviewed warnings documented in `REVIEWER.md`.
+- Both release validators pass. Mozilla web-ext 10.6.0 reported zero errors and
+  three reviewed warnings at this verification point; see the warning cleanup below.
 - A fresh extraction plus `npm ci --offline` and `npm run package:firefox`
   reproduces all 32 Firefox package files and its ZIP byte-for-byte.
 - Language checks cover simultaneous French/Spanish selection, popup persistence,
@@ -123,6 +125,23 @@ browser sessions. The owner completed the Mozilla submission; its review outcome
 and public listing URL have not yet been recorded. No website deployment was
 performed as part of this verification.
 
+## Submission warning cleanup
+
+The rebuilt package reports zero errors, zero notices, and one warning in
+`web-ext lint`. Both UI bundles now disable Preact's unused raw HTML rendering
+path, removing the two dynamic `innerHTML` warnings. The Android minimum-version
+warning remains because the validator checks Android compatibility even though
+the manifest omits `gecko_android`. Desktop Firefox 140 support and the
+no-data-collection declaration are preserved. See `REVIEWER.md` for the build
+transformation and compatibility rationale.
+
+Cleanup verification used Node 24.20.0 and npm 11.19.0: typecheck, lint,
+168 unit/component tests, both release validators, and all six Chrome/Firefox
+integration tests passed (Firefox 156.0). A fresh reviewer-source extraction
+with offline dependency installation reproduced the Firefox ZIP byte-for-byte.
+The application-installed Firefox 153.0.1 failed to launch in the harness;
+the successful Firefox run used the pinned 156.0 test browser.
+
 ## Mozilla submission
 
 1. The owner creates a Mozilla account, verifies it, and completes the publisher
@@ -131,7 +150,7 @@ performed as part of this verification.
    `typoly@yufengzhao.com`. Do not opt into Android distribution.
 3. Upload the Firefox ZIP and matching source ZIP; use `REVIEWER.md` for review
    notes. Declare no data collection/transmission, matching the manifest.
-4. Use the listing copy below, the existing 128px Typoly icon, and fresh Firefox
+4. Use [the Firefox publication file](publication/firefox/listing.md), the existing 128px Typoly icon, and fresh Firefox
    screenshots from `dist/release-media/`. Capture the real toolbar popup, writing
    suggestion, and restored/transformed fixture page without personal data.
 5. Deploy `website/`, including both pages, `styles.css`, and `assets/`. Supply the
@@ -148,23 +167,13 @@ Source submission requirements:
 
 ## Listing copy
 
-**Summary:** Spell check for people who prefer typos. Choose deliberate
-misspellings as you write, or add them to the webpages you read.
-
-**Description:** Typoly offers two local tools for deliberate misspellings.
-Writing Assist underlines eligible words in text fields and Google Docs and
-offers alternatives. Nothing changes unless you choose a suggestion. Content
-Optimization introduces typos into visible webpage text, with controls to
-restore the original, adjust intensity, or exclude a site. Writing Assist and
-Content Optimization are on by default for new installations, both at 80%
-intensity. Google Docs support is experimental and depends on undocumented editor
-interfaces. Passwords,
-sensitive fields, code editors, and other complex rich-text editors are excluded.
-Everything runs locally with a packaged dictionary: no account, language model,
-analytics, or external requests. Only settings and excluded hostnames are saved.
-Requires Firefox desktop 140 or newer.
+Keep the copy-ready summary, description, and submission fields in
+[the Firefox publication file](publication/firefox/listing.md).
 
 ## Chrome and website rollout
+
+Use [the Google publication file](publication/google/listing.md) for listing
+text and its adjacent `assets/` folder for store uploads.
 
 Publish the Chrome ZIP to the existing listing after regression checks:
 <https://chromewebstore.google.com/detail/typoly/nnnmffmjeijfaklckaaalljcafllecaj>.

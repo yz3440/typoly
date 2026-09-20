@@ -75,5 +75,7 @@ describe("browser builds", () => {
     expect(firefox.web_accessible_resources[0]).not.toHaveProperty("use_dynamic_url");
     expect(chrome).not.toHaveProperty("browser_specific_settings");
     expect(firefox).toHaveProperty("browser_specific_settings.gecko.data_collection_permissions.required", ["none"]);
+    expect(firefox).toHaveProperty("browser_specific_settings.gecko.strict_min_version", "140.0");
+    expect(firefox).not.toHaveProperty("browser_specific_settings.gecko_android");
   });
 });
