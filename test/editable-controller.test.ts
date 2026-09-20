@@ -243,7 +243,7 @@ describe("EditableController", () => {
     ["Google-style search textarea", "<form role='search'><textarea id='target' name='q' role='combobox' autocomplete='off' aria-autocomplete='both' spellcheck='false'>work people </textarea></form>"],
     ["searchbox role", "<input id='target' role='searchbox' spellcheck='false' value='work people '>"],
     ["search landmark", "<search spellcheck='false'><input id='target' value='work people '></search>"],
-  ])("offers opt-in suggestions for %s with native spellchecking disabled", (_label, html) => {
+  ])("offers enabled suggestions for %s with native spellchecking disabled", (_label, html) => {
     const { dom, controller } = setup(html);
     const field = dom.window.document.querySelector<HTMLElement>("#target")!;
     const control = field instanceof dom.window.HTMLInputElement || field instanceof dom.window.HTMLTextAreaElement
@@ -278,7 +278,7 @@ describe("EditableController", () => {
     dom.window.close();
   });
 
-  it("keeps Writing Assist opt-in and independent of native spellcheck and search roles", async () => {
+  it("keeps Writing Assist controlled by its setting and independent of native spellcheck and search roles", async () => {
     const { dom, controller } = setup(
       "<form role='search'><textarea spellcheck='false'>work people </textarea></form>",
       { settings: { ...SETTINGS, writingSuggestions: false } },
@@ -572,7 +572,7 @@ describe("EditableController", () => {
     dom.window.close();
   });
 
-  it("gates active editors on opt-in, global, host, and intensity settings", () => {
+  it("gates active editors on writing, global, host, and intensity settings", () => {
     const disabledSuggestions = { ...SETTINGS, writingSuggestions: false };
     const { dom, controller } = setup("<input value='work '>", { settings: disabledSuggestions });
     const input = dom.window.document.querySelector("input") as HTMLInputElement;

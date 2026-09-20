@@ -52,8 +52,9 @@ and Google Docs' private implementation have separate manual release gates.
 For manual inspection, open `about:debugging#/runtime/this-firefox`, choose
 **Load Temporary Add-on**, and select `dist/firefox/manifest.json`. On an HTTP(S)
 page, open Typoly's toolbar popup. Content Optimization is on by default.
-Enable **Suggest Spellings** to try Writing Assist in a text field. The slider
-at 100% makes eligible words easy to find, such as “work people hello”.
+**Suggest Spellings** starts enabled on new installations, and both intensity
+sliders start at 100%. Try “work people hello” in a text field; disable Suggest
+Spellings to confirm suggestions stop. Existing saved settings are preserved.
 
 Check **Français** and **Español** under **Languages**, then try “bibliothèque
 aplicación” on a page and in a text field. Both languages can be active together.

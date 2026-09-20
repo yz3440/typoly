@@ -8,14 +8,14 @@ Writing Assist and Content Optimization, share one permission: `storage`.
 
 The `storage` permission saves the global enabled toggle, independent Content
 Optimization and Writing Assist intensities, exact host exclusions, and the
-Suggest Spellings opt-in in extension `storage.local`. It also
+Suggest Spellings setting in extension `storage.local`. It also
 lets open tabs react to a setting change without reloads. No page or
 focused-field text is stored.
 
 ## HTTP(S) page access
 
 The manifest's `content_scripts.matches` entries cover top-level HTTP and HTTPS
-pages because providing opt-in suggestions inside eligible focused editors and
+pages because providing writing suggestions in eligible focused editors and
 transforming visible webpage text are Typoly's sole functions. Writing Assist
 changes a word only after the user chooses a suggestion; automatic page
 replacements skip forms and editable documents.
@@ -26,8 +26,8 @@ inject into frames.
 A second static script runs at `document_start` in the `MAIN` world only on
 `https://docs.google.com/document/*`, with runtime checks restricting it to
 top-level document IDs. It enables Docs' annotated-canvas compatibility hook
-before Docs initializes. The focused, opt-in controller exchanges validated
-text snapshots and edit requests with this unprivileged script. It accesses
+before Docs initializes. While Writing Assist is enabled, the focused controller
+exchanges validated text snapshots and edit requests with this unprivileged script. It accesses
 only Docs' own same-origin input iframe; it does not inject content scripts into
 frames or expose extension APIs to the page. This requires Chrome 111+ or Firefox 140+, adds no
 permission, and makes no external request. The integration depends on

@@ -123,7 +123,34 @@ test("Firefox package rewrites pages, persists settings, edits fields, and answe
     await expect.poll(() => control.evaluate(async () => {
       const api = (globalThis as unknown as { browser: typeof chrome }).browser;
       return (await api.storage.local.get("settings")).settings;
-    }), { timeout: 10_000 }).toMatchObject({ enabled: true, writingSuggestions: false });
+    }), { timeout: 10_000 }).toMatchObject({ enabled: true, intensity: 100, writingIntensity: 100, writingSuggestions: true });
+    await expect.poll(() => control.evaluate(() => [...document.querySelectorAll<HTMLInputElement>('input[type="range"]')]
+      .map((input) => {
+        const track = getComputedStyle(input, "::-moz-range-track");
+        const thumb = getComputedStyle(input, "::-moz-range-thumb");
+        return {
+          value: input.value, disabled: input.disabled,
+          trackHeight: track.height, trackColor: track.backgroundColor,
+          thumbWidth: thumb.width, thumbHeight: thumb.height,
+          thumbColor: thumb.backgroundColor, thumbRadius: thumb.borderRadius,
+        };
+      })), { timeout: 10_000 }).toEqual([0, 1].map(() => ({
+      value: "100", disabled: false, trackHeight: "3px", trackColor: "rgb(163, 163, 163)",
+      thumbWidth: "12px", thumbHeight: "12px", thumbColor: "rgb(17, 17, 17)", thumbRadius: "0px",
+    })));
+    await control.evaluate(() => {
+      const slider = document.querySelector<HTMLInputElement>("#writing-intensity")!;
+      slider.value = "65";
+      slider.dispatchEvent(new Event("input", { bubbles: true }));
+      slider.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    await expect.poll(() => control.evaluate(async () => {
+      const api = (globalThis as unknown as { browser: typeof chrome }).browser;
+      return (await api.storage.local.get("settings")).settings;
+    }), { timeout: 10_000 }).toMatchObject({ intensity: 100, writingIntensity: 65 });
+    await navigatePopup(control);
+    await expect.poll(() => control.evaluate(() => document.querySelector<HTMLInputElement>("#writing-intensity")?.value),
+      { timeout: 10_000 }).toBe("65");
     await saveSettings(control, settings);
     const page = await browser.newPage();
     page.setDefaultTimeout(15_000);

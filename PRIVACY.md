@@ -4,11 +4,12 @@ The website version of this policy lives in
 [`website/privacy.html`](website/privacy.html), served as `privacy.html` alongside
 Typoly's homepage. This file is its version-controlled Markdown copy.
 
-Effective September 8, 2026
+Effective September 19, 2026
 
 Typoly offers deliberate misspellings in the text users write and on the
 webpages they read. It processes text locally in the browser using a packaged
-dictionary. When a user enables Writing Assist, Typoly analyzes the currently
+dictionary. Writing Assist is enabled by default for new installations and can
+be turned off with Suggest Spellings. While enabled, Typoly analyzes the currently
 focused eligible field or Google document and temporarily calculates word
 offsets and screen geometry for its underlines. A writing suggestion changes
 text only when the user chooses it.
@@ -23,7 +24,7 @@ Typoly stores one settings object in extension `storage.local` containing:
 - Whether Typoly is globally enabled.
 - Independent intensity percentages for Content Optimization and Writing Assist.
 - Exact hostnames where the user has disabled Typoly.
-- Whether the user has opted into Writing Assist through Suggest Spellings.
+- Whether Writing Assist is enabled through Suggest Spellings.
 - Selected dictionary languages (English, French, and/or Spanish).
 
 The current hostname is used locally to support the “This site” control. It is
@@ -55,7 +56,7 @@ clearing Typoly's extension data or uninstalling the extension.
 
 Typoly reads only the text needed to perform its visible local function.
 Automatic page transformations avoid every form and editable area. The separate
-opt-in suggestion interface reads only a focused text/search input, textarea, or
+suggestion interface, while enabled, reads only a focused text/search input, textarea, or
 simple contenteditable field, or Google Docs document in editing mode. It keeps
 the active editor's text, offsets, and geometry in
 memory only while focused, and clears them on blur, disablement, exclusion,

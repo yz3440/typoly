@@ -116,7 +116,7 @@ describe("popup", () => {
     expect(screen.getByTestId("popup-root").getAttribute("aria-busy")).toBe("true");
     expect(screen.getAllByTestId("setting-row")).toHaveLength(5);
     const suggestions = screen.getByRole("switch", { name: "Suggest Spellings" }) as HTMLInputElement;
-    expect(suggestions.checked).toBe(false);
+    expect(suggestions.checked).toBe(true);
     expect(suggestions.disabled).toBe(true);
     expect(screen.getByText("Initializing").closest("[data-visual-state]")?.getAttribute("data-visual-state"))
       .toBe("neutral");

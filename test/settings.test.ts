@@ -10,6 +10,23 @@ import {
 } from "../src/shared/settings.ts";
 
 describe("settings", () => {
+  it("starts new installs with both features enabled at full intensity and preserves saved preferences", async () => {
+    let stored: Record<string, unknown> = {};
+    const area = {
+      async get() { return stored; },
+      async set(value: Record<string, unknown>) { stored = value; },
+    };
+    const initial = await loadSettings(area);
+    expect(initial).toEqual({ schemaVersion: 4, languages: ["en"], enabled: true,
+      intensity: 100, writingIntensity: 100, writingSuggestions: true, excludedHosts: [] });
+    expect(stored).toEqual({ settings: initial });
+
+    const saved = { ...initial, intensity: 55, writingIntensity: 25, writingSuggestions: false };
+    await saveSettings(saved, area);
+    expect(await loadSettings(area)).toEqual(saved);
+    expect(await loadSettings(area)).toEqual(saved);
+  });
+
   it("migrates schema 3 to English without changing either intensity", () => {
     expect(normalizeSettings({ schemaVersion: 3, intensity: 25, writingIntensity: 80 }))
       .toMatchObject({ schemaVersion: 4, languages: ["en"], intensity: 25, writingIntensity: 80 });
@@ -36,9 +53,9 @@ describe("settings", () => {
       intensity: 100,
       writingIntensity: 100,
       excludedHosts: ["example.com", "foo.", "sub.example.com"],
-      writingSuggestions: false,
+      writingSuggestions: true,
     });
-    expect(normalizeSettings({ intensity: "80" }).intensity).toBe(50);
+    expect(normalizeSettings({ intensity: "80" }).intensity).toBe(100);
     expect(normalizeSettings({ intensity: 49.6 }).intensity).toBe(50);
     expect(normalizeSettings({ intensity: -4 }).intensity).toBe(0);
   });
@@ -57,9 +74,9 @@ describe("settings", () => {
     expect(normalizeSettings({ intensity: 100, writingIntensity: -4 })).toMatchObject({ intensity: 100, writingIntensity: 0 });
     expect(normalizeSettings({ intensity: 75, writingIntensity: 24.6 }).writingIntensity).toBe(25);
     for (const writingIntensity of ["80", NaN, Infinity, null]) {
-      expect(normalizeSettings({ intensity: 75, writingIntensity }).writingIntensity).toBe(50);
+      expect(normalizeSettings({ intensity: 75, writingIntensity }).writingIntensity).toBe(100);
     }
-    expect(normalizeSettings({ schemaVersion: 3, intensity: 75 }).writingIntensity).toBe(50);
+    expect(normalizeSettings({ schemaVersion: 3, intensity: 75 }).writingIntensity).toBe(100);
   });
 
   it.each([0, 35, 100])("migrates the shared slider at %i%% once, then preserves independent values", async (intensity) => {
@@ -97,7 +114,7 @@ describe("settings", () => {
       intensity: 34,
       writingIntensity: 34,
       excludedHosts: ["a.example", "b.example"],
-      writingSuggestions: false,
+      writingSuggestions: true,
     });
     expect(writes).toHaveLength(1);
     await loadSettings(area);
@@ -136,7 +153,7 @@ describe("settings", () => {
       intensity: 65,
       writingIntensity: 65,
       excludedHosts: ["example.com"],
-      writingSuggestions: false,
+      writingSuggestions: true,
     });
     expect(stored).toEqual({ settings: {
       schemaVersion: 4, languages: ["en"],
@@ -144,7 +161,7 @@ describe("settings", () => {
       intensity: 65,
       writingIntensity: 65,
       excludedHosts: ["example.com"],
-      writingSuggestions: false,
+      writingSuggestions: true,
     } });
   });
 
@@ -157,7 +174,7 @@ describe("settings", () => {
     expect(isRelevantSettingsChange({ settings: { oldValue: value, newValue: { ...value, excludedHosts: ["Z.EXAMPLE."] } } }, "local")).toBe(true);
     expect(isRelevantSettingsChange({ settings: {
       oldValue: value,
-      newValue: { ...value, writingSuggestions: true },
+      newValue: { ...value, writingSuggestions: false },
     } }, "local")).toBe(true);
   });
 });

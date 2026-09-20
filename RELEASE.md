@@ -1,7 +1,7 @@
 # Typoly 2.1.0 release
 
 Targets: Chrome 111+ and Firefox desktop 140+. Safari and mobile are not part
-of this release. Mozilla publisher setup and live Google Docs acceptance are
+of this release. Mozilla publisher setup and complete live Google Docs acceptance are
 pending. Do not publish Firefox or activate its install link until every gate
 below has evidence. Automated fixtures do not establish live Docs parity.
 
@@ -38,7 +38,7 @@ notes for each gate. Use a disposable document owned by the tester.
   signed extension installed. Temporary development installs do not survive
   restart and cannot establish this gate.
 - [ ] Real Google Docs in Chrome and Firefox: reload a document after installation;
-  confirm suggestions start only after opt-in, underlines follow selection,
+  confirm suggestions appear only while Writing Assist is enabled, underlines follow selection,
   a chosen typo replaces the correct range, formatting remains intact, and
   native undo/redo work.
 - [ ] Real Google Docs: typing, caret moves, stale suggestions, IME composition,
@@ -68,7 +68,7 @@ the actual toolbar popup manually for the store listing.
 
 Verified on macOS with Node 24.20.0 and npm 11.19.0:
 
-- All `npm run check` stages pass: TypeScript, ESLint, 164 unit/component tests,
+- All `npm run check` stages pass: TypeScript, ESLint, 165 unit/component tests,
   browser integrations, both release validators, and deterministic packaging.
   Set `TYPOLY_FIREFOX_EXECUTABLE` to the installed pinned Firefox executable;
   Puppeteer's default Firefox executable is not installed in the local cache.
@@ -76,7 +76,11 @@ Verified on macOS with Node 24.20.0 and npm 11.19.0:
 - Three Firefox integration tests pass on Firefox 140.0 and 156.0, including
   input, textarea, Google-style search field, contenteditable, toolbar title,
   popup, and Docs fixture checks.
-- Cross-browser editor checks cover opt-in suggestions with native spellcheck
+- Fresh-install checks confirm Writing Assist starts enabled and both sliders
+  start at 100%. Firefox popup checks cover track/thumb styles and saved slider
+  values. A rendered popup DOM snapshot was visually checked in Firefox 156;
+  its native range controls also passed arrow, Home, and End key checks.
+- Cross-browser editor checks cover enabled writing suggestions with native spellcheck
   disabled on text inputs, textareas, and a parent of simple editable content.
   Sensitive and complex fields remain excluded with the same setting.
 - Live Google Search verified in a temporary Chrome profile: underlines, a
@@ -96,7 +100,12 @@ Verified on macOS with Node 24.20.0 and npm 11.19.0:
 - Development screenshots are in `dist/release-media/`; package checksums are
   in `dist/SHA256SUMS`. CI is configured but has not been run on GitHub here.
 
-Live Google Docs, native Firefox toolbar UI, install permission prompts,
+The owner reports basic Firefox writing suggestions working in a real Google
+Doc and a text input field. Full Docs parity (selection, formatting, undo/redo,
+composition, and comparison with Chrome) still needs evidence. The Firefox
+version used in that manual test has not been recorded.
+
+Full live Google Docs acceptance, complete native Firefox toolbar checks, install permission prompts,
 signed-install restart persistence, account setup, and store publication remain
 pending. The browser tests use isolated profiles, not the owner's signed-in
 browser sessions. No store submission or website deployment was performed.
@@ -133,9 +142,10 @@ misspellings as you write, or add them to the webpages you read.
 Writing Assist underlines eligible words in text fields and Google Docs and
 offers alternatives. Nothing changes unless you choose a suggestion. Content
 Optimization introduces typos into visible webpage text, with controls to
-restore the original, adjust intensity, or exclude a site. Writing Assist is
-off by default; Content Optimization is on by default. Google Docs support is
-experimental and depends on undocumented editor interfaces. Passwords,
+restore the original, adjust intensity, or exclude a site. Writing Assist and
+Content Optimization are on by default for new installations, both at 100%
+intensity. Google Docs support is experimental and depends on undocumented editor
+interfaces. Passwords,
 sensitive fields, code editors, and other complex rich-text editors are excluded.
 Everything runs locally with a packaged dictionary: no account, language model,
 analytics, or external requests. Only settings and excluded hostnames are saved.

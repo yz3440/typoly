@@ -4,9 +4,13 @@ Release history for Typoly, spell check for people who prefer typos.
 
 ## [2.1.0] - Unreleased
 
+- Enable Writing Assist and set both intensity defaults to 100% for new installs,
+  preserving existing saved preferences.
+- Fix Firefox slider tracks and thumbs and remove the unsupported MV3 background
+  persistence property.
 - Make Writing Assist independent of native spellcheck settings in text/search
   inputs, textareas, and simple editable content across sites, while preserving
-  opt-in and sensitive-field exclusions.
+  the Writing Assist toggle and sensitive-field exclusions.
 - Add independently selectable English, French, and Spanish dictionaries for
   page replacements and Writing Assist, with accented Latin word handling.
 - Preserve English on settings migration; update pages and suggestions immediately

@@ -322,6 +322,15 @@ const styles = stylex.create({
         "@media (forced-colors: active)": "ButtonText",
       },
     },
+    "::-moz-range-track": {
+      height: "3px",
+      borderWidth: 0,
+      borderRadius: 0,
+      backgroundColor: {
+        default: "#a3a3a3",
+        "@media (forced-colors: active)": "ButtonText",
+      },
+    },
     "::-webkit-slider-thumb": {
       width: "12px",
       height: "12px",
@@ -334,10 +343,26 @@ const styles = stylex.create({
         "@media (forced-colors: active)": "Highlight",
       },
     },
+    "::-moz-range-thumb": {
+      width: "12px",
+      height: "12px",
+      borderWidth: 0,
+      borderRadius: 0,
+      backgroundColor: {
+        default: "#111",
+        "@media (forced-colors: active)": "Highlight",
+      },
+    },
   },
   sliderDisabled: {
     accentColor: "#737373",
     "::-webkit-slider-thumb": {
+      backgroundColor: {
+        default: "#737373",
+        "@media (forced-colors: active)": "GrayText",
+      },
+    },
+    "::-moz-range-thumb": {
       backgroundColor: {
         default: "#737373",
         "@media (forced-colors: active)": "GrayText",

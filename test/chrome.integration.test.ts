@@ -235,7 +235,7 @@ test("real Chrome loads MV3 and keeps popup, tabs, frames, and mutations control
           && getComputedStyle(indicator).borderColor === "rgb(17, 17, 17)")
         && Boolean(indicators[0]?.querySelector("[data-typoly-switch-mark]"))
         && Boolean(indicators[1]?.querySelector("[data-typoly-switch-mark]"))
-        && !indicators[2]?.querySelector("[data-typoly-switch-mark]");
+        && Boolean(indicators[2]?.querySelector("[data-typoly-switch-mark]"));
     });
     expect(opened.renderMs).toBeLessThan(500);
     const popupGeometry = await opened.popup.evaluate(() => {
@@ -292,11 +292,11 @@ test("real Chrome loads MV3 and keeps popup, tabs, frames, and mutations control
       "writing-suggestions",
       "writing-intensity",
     ]);
-    expect(popupGeometry.switchChecked).toEqual([true, true, false]);
+    expect(popupGeometry.switchChecked).toEqual([true, true, true]);
     expect(popupGeometry.switchStates).toEqual([
       { state: "on", background: "rgb(255, 255, 255)", borderColor: "rgb(17, 17, 17)", hasCross: true },
       { state: "on", background: "rgb(255, 255, 255)", borderColor: "rgb(17, 17, 17)", hasCross: true },
-      { state: "off", background: "rgb(255, 255, 255)", borderColor: "rgb(17, 17, 17)", hasCross: false },
+      { state: "on", background: "rgb(255, 255, 255)", borderColor: "rgb(17, 17, 17)", hasCross: true },
     ]);
     expect(await waitForPopupStatusAppearance(opened.popup, "Active", "rgb(0, 130, 59)")).toEqual({
       label: "Active",
@@ -305,6 +305,7 @@ test("real Chrome loads MV3 and keeps popup, tabs, frames, and mutations control
       state: "active",
       visualState: "active",
     });
+    expect(await opened.popup.$eval("#intensity", (node) => (node as HTMLInputElement).value)).toBe("100");
     await opened.popup.$eval("#intensity", (node) => {
       const input = node as HTMLInputElement;
       input.value = "100";
@@ -313,7 +314,7 @@ test("real Chrome loads MV3 and keeps popup, tabs, frames, and mutations control
     });
     await waitForChanged(first, true);
     await opened.popup.waitForSelector("#writing-intensity:not([disabled])");
-    expect(await opened.popup.$eval("#writing-intensity", (node) => (node as HTMLInputElement).value)).toBe("50");
+    expect(await opened.popup.$eval("#writing-intensity", (node) => (node as HTMLInputElement).value)).toBe("100");
     await opened.popup.$eval("#writing-intensity", (node) => {
       const input = node as HTMLInputElement;
       input.value = "100";
@@ -321,7 +322,6 @@ test("real Chrome loads MV3 and keeps popup, tabs, frames, and mutations control
       input.dispatchEvent(new Event("change", { bubbles: true }));
     });
     await opened.popup.waitForSelector("#writing-suggestions:not([disabled])");
-    await opened.popup.$eval("#writing-suggestions", (node) => (node as HTMLInputElement).click());
     await opened.popup.waitForFunction(() =>
       document.querySelector<HTMLInputElement>("#writing-suggestions")?.checked === true);
     await opened.popup.close();

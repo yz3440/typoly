@@ -9,10 +9,10 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = Object.freeze({
   schemaVersion: 4,
   languages: Object.freeze(["en"]) as unknown as Settings["languages"],
   enabled: true,
-  intensity: 50,
-  writingIntensity: 50,
+  intensity: 100,
+  writingIntensity: 100,
   excludedHosts: Object.freeze([]) as unknown as string[],
-  writingSuggestions: false,
+  writingSuggestions: true,
 });
 
 type UnknownRecord = Record<string, unknown>;

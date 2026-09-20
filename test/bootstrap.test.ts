@@ -300,7 +300,7 @@ describe("content bootstrap", () => {
     dom.window.close();
   });
 
-  it("shares the corpus with opt-in editor suggestions without coupling them to page restore", async () => {
+  it("shares the corpus with enabled editor suggestions without coupling them to page restore", async () => {
     const dom = createDom("<p>work</p><input value='work '>");
     const mock = chromeMock();
     const suggestionSettings = { ...settings, writingSuggestions: true };

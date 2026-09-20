@@ -876,7 +876,7 @@ export class EditableController {
   private isEligibleEditor(element: HTMLElement): element is EditableElement {
     if (isGoogleDocs(this.document) && element.closest(DOCS_EDITOR_SELECTOR)) return false;
     if (element.ownerDocument !== this.document || element.getRootNode() !== this.document) return false;
-    // Native spellcheck preferences are independent of Typoly's opt-in assistance.
+    // Native spellcheck preferences are independent of Typoly's Writing Assist setting.
     if (!this.isTopLevelDocument() || this.isHiddenOrInert(element) || this.isSensitive(element)) return false;
     if (element.matches(COMPLEX_EDITOR_SELECTOR) || element.closest(COMPLEX_EDITOR_SELECTOR)) return false;
     for (let parent = element.parentElement; parent; parent = parent.parentElement) {
