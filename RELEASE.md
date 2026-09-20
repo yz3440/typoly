@@ -1,9 +1,11 @@
 # Typoly 2.1.0 release
 
 Targets: Chrome 111+ and Firefox desktop 140+. Safari and mobile are not part
-of this release. Mozilla publisher setup and complete live Google Docs acceptance are
-pending. Do not publish Firefox to Mozilla Add-ons or activate its install link until every gate
-below has evidence. Automated fixtures do not establish live Docs parity.
+of this release. The owner reports submitting Typoly 2.1.0 to Mozilla Add-ons.
+Store approval, the public listing URL, and complete live Google Docs acceptance
+remain pending. Keep the Firefox install link disabled until approval, a working
+public listing, and the remaining release gates are verified. Automated fixtures
+do not establish live Docs parity.
 
 ## GitHub release
 
@@ -33,9 +35,9 @@ in archives or the repository. `REVIEWER.md` contains exact rebuild instructions
 Record date, OS, browser version, extension build hash, result, and reproduction
 notes for each gate. Use a disposable document owned by the tester.
 
-- [ ] All type, lint, unit, Chrome integration, Firefox 140/current integration,
+- [x] All type, lint, unit, Chrome integration, Firefox 140/current integration,
   manifest, privacy, size, archive, and Mozilla `web-ext lint` checks pass.
-- [ ] A fresh extraction of the reviewer archive rebuilds byte-identical Firefox
+- [x] A fresh extraction of the reviewer archive rebuilds byte-identical Firefox
   runtime files and ZIP using the documented toolchain.
 - [ ] Firefox: real toolbar popup opens, controls work, active/inactive titles
   track tab navigation, and multiple tabs keep independent states.
@@ -106,17 +108,20 @@ Verified on macOS with Node 24.20.0 and npm 11.19.0:
 - Website verified at 1024px and 375px: both local logos, Chrome link, disabled
   Firefox control, keyboard focus, and no horizontal overflow.
 - Development screenshots are in `dist/release-media/`; package checksums are
-  in `dist/SHA256SUMS`. CI is configured but has not been run on GitHub here.
+  in `dist/SHA256SUMS`. [GitHub CI](https://github.com/yz3440/typoly/actions/runs/35478146483)
+  passed for the v2.1.0 release commit `4966106`.
 
 The owner reports basic Firefox writing suggestions working in a real Google
 Doc and a text input field. Full Docs parity (selection, formatting, undo/redo,
 composition, and comparison with Chrome) still needs evidence. The Firefox
 version used in that manual test has not been recorded.
 
-Full live Google Docs acceptance, complete native Firefox toolbar checks, install permission prompts,
-signed-install restart persistence, account setup, and store publication remain
+Full live Google Docs acceptance, complete native Firefox toolbar checks, install
+permission prompts, signed-install restart persistence, and store approval remain
 pending. The browser tests use isolated profiles, not the owner's signed-in
-browser sessions. No store submission or website deployment was performed.
+browser sessions. The owner completed the Mozilla submission; its review outcome
+and public listing URL have not yet been recorded. No website deployment was
+performed as part of this verification.
 
 ## Mozilla submission
 
