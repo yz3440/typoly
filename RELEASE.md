@@ -77,7 +77,7 @@ Verified on macOS with Node 24.20.0 and npm 11.19.0:
   input, textarea, Google-style search field, contenteditable, toolbar title,
   popup, and Docs fixture checks.
 - Fresh-install checks confirm Writing Assist starts enabled and both sliders
-  start at 100%. Firefox popup checks cover track/thumb styles and saved slider
+  start at 80%. Firefox popup checks cover track/thumb styles and saved slider
   values. A rendered popup DOM snapshot was visually checked in Firefox 156;
   its native range controls also passed arrow, Home, and End key checks.
 - Cross-browser editor checks cover enabled writing suggestions with native spellcheck
@@ -143,7 +143,7 @@ Writing Assist underlines eligible words in text fields and Google Docs and
 offers alternatives. Nothing changes unless you choose a suggestion. Content
 Optimization introduces typos into visible webpage text, with controls to
 restore the original, adjust intensity, or exclude a site. Writing Assist and
-Content Optimization are on by default for new installations, both at 100%
+Content Optimization are on by default for new installations, both at 80%
 intensity. Google Docs support is experimental and depends on undocumented editor
 interfaces. Passwords,
 sensitive fields, code editors, and other complex rich-text editors are excluded.

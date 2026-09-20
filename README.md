@@ -21,7 +21,7 @@ An occasional typo makes writing feel more immediate and less rehearsed.
 
 **Writing Assist** underlines eligible words in text fields and Google Docs and
 offers misspelled alternatives. Nothing changes unless you pick one. On by
-default for new installations, with both intensity sliders at 100%. Website
+default for new installations, with both intensity sliders at 80%. Website
 spellcheck settings do not disable Typoly's suggestions
 in text/search inputs, textareas, or simple editable content. Google Docs support
 is experimental and relies on undocumented editor interfaces.

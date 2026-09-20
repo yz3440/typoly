@@ -9,8 +9,8 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = Object.freeze({
   schemaVersion: 4,
   languages: Object.freeze(["en"]) as unknown as Settings["languages"],
   enabled: true,
-  intensity: 100,
-  writingIntensity: 100,
+  intensity: 80,
+  writingIntensity: 80,
   excludedHosts: Object.freeze([]) as unknown as string[],
   writingSuggestions: true,
 });

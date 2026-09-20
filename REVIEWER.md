@@ -53,7 +53,7 @@ For manual inspection, open `about:debugging#/runtime/this-firefox`, choose
 **Load Temporary Add-on**, and select `dist/firefox/manifest.json`. On an HTTP(S)
 page, open Typoly's toolbar popup. Content Optimization is on by default.
 **Suggest Spellings** starts enabled on new installations, and both intensity
-sliders start at 100%. Try “work people hello” in a text field; disable Suggest
+sliders start at 80%. Try “work people hello” in a text field; disable Suggest
 Spellings to confirm suggestions stop. Existing saved settings are preserved.
 
 Check **Français** and **Español** under **Languages**, then try “bibliothèque

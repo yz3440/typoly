@@ -305,7 +305,7 @@ test("real Chrome loads MV3 and keeps popup, tabs, frames, and mutations control
       state: "active",
       visualState: "active",
     });
-    expect(await opened.popup.$eval("#intensity", (node) => (node as HTMLInputElement).value)).toBe("100");
+    expect(await opened.popup.$eval("#intensity", (node) => (node as HTMLInputElement).value)).toBe("80");
     await opened.popup.$eval("#intensity", (node) => {
       const input = node as HTMLInputElement;
       input.value = "100";
@@ -314,7 +314,7 @@ test("real Chrome loads MV3 and keeps popup, tabs, frames, and mutations control
     });
     await waitForChanged(first, true);
     await opened.popup.waitForSelector("#writing-intensity:not([disabled])");
-    expect(await opened.popup.$eval("#writing-intensity", (node) => (node as HTMLInputElement).value)).toBe("100");
+    expect(await opened.popup.$eval("#writing-intensity", (node) => (node as HTMLInputElement).value)).toBe("80");
     await opened.popup.$eval("#writing-intensity", (node) => {
       const input = node as HTMLInputElement;
       input.value = "100";
