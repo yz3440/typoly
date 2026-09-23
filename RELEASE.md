@@ -37,30 +37,30 @@ Record date, OS, browser version, extension build hash, result, and reproduction
 notes for each gate. Use a disposable document owned by the tester.
 
 - [x] All type, lint, unit, Chrome integration, Firefox 140/current integration,
-  manifest, privacy, size, archive, and Mozilla `web-ext lint` checks pass.
+      manifest, privacy, size, archive, and Mozilla `web-ext lint` checks pass.
 - [x] A fresh extraction of the reviewer archive rebuilds byte-identical Firefox
-  runtime files and ZIP using the documented toolchain.
+      runtime files and ZIP using the documented toolchain.
 - [ ] Firefox: real toolbar popup opens, controls work, active/inactive titles
-  track tab navigation, and multiple tabs keep independent states.
+      track tab navigation, and multiple tabs keep independent states.
 - [ ] Firefox: install permission text matches `PERMISSIONS.md`; allow/deny site
-  access behaves correctly; browser-internal pages and the Add-ons store remain
-  unsupported without errors or edits.
+      access behaves correctly; browser-internal pages and the Add-ons store remain
+      unsupported without errors or edits.
 - [ ] Firefox: settings and site exclusions survive a browser restart with the
-  signed extension installed. Temporary development installs do not survive
-  restart and cannot establish this gate.
+      signed extension installed. Temporary development installs do not survive
+      restart and cannot establish this gate.
 - [ ] Real Google Docs in Chrome and Firefox: reload a document after installation;
-  confirm suggestions appear only while Writing Assist is enabled, underlines follow selection,
-  a chosen typo replaces the correct range, formatting remains intact, and
-  native undo/redo work.
+      confirm suggestions appear only while Writing Assist is enabled, underlines follow selection,
+      a chosen typo replaces the correct range, formatting remains intact, and
+      native undo/redo work.
 - [ ] Real Google Docs: typing, caret moves, stale suggestions, IME composition,
-  blur/refocus, disabling suggestions, exclusions, and document reload behave
-  equivalently in both browsers. Record any Google Docs compatibility failure;
-  it blocks Firefox publication rather than removing Docs support silently.
+      blur/refocus, disabling suggestions, exclusions, and document reload behave
+      equivalently in both browsers. Record any Google Docs compatibility failure;
+      it blocks Firefox publication rather than removing Docs support silently.
 - [ ] French and Spanish: a fluent speaker reviews the selected pairs for valid
-  regional spellings and inappropriate outputs. In a real Google Doc, verify
-  accented words, combining marks, language changes, formatting, and undo/redo.
+      regional spellings and inappropriate outputs. In a real Google Doc, verify
+      accented words, combining marks, language changes, formatting, and undo/redo.
 - [ ] Website: desktop and 375px layout, keyboard focus, both local logos, and
-  live Chrome and Firefox install links are correct. No Safari control appears.
+      live Chrome and Firefox install links are correct. No Safari control appears.
 
 ### Automated versus manual coverage
 
@@ -181,7 +181,7 @@ Firefox public listing URL:
 <https://addons.mozilla.org/en-US/firefox/addon/typoly/>.
 
 The website's **Install for Firefox** link uses this URL and the requirements
-line reads **Chrome 111+ · Firefox 140+**. Store-managed updates preserve the existing
+line reads **Chrome 111+ / Firefox 140+**. Store-managed updates preserve the existing
 settings through the schema 4 migration, keeping English selected and preserving
 existing intensity values and exclusions. No account synchronization or telemetry
 is introduced.
