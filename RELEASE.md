@@ -3,10 +3,9 @@
 Targets: Chrome 111+ and Firefox desktop 140+. Safari and mobile are not part
 of this release. Version 2.1.1 is prepared for Mozilla resubmission because
 version 2.1.0 was previously uploaded and deleted, and Mozilla rejected its reuse.
-Store approval, the public listing URL, and complete live Google Docs acceptance
-remain pending. Keep the Firefox install link disabled until approval, a working
-public listing, and the remaining release gates are verified. Automated fixtures
-do not establish live Docs parity.
+The Firefox listing is live at
+<https://addons.mozilla.org/en-US/firefox/addon/typoly/>. Complete live Google
+Docs acceptance remains pending; automated fixtures do not establish live Docs parity.
 
 ## Previous GitHub release
 
@@ -61,7 +60,7 @@ notes for each gate. Use a disposable document owned by the tester.
   regional spellings and inappropriate outputs. In a real Google Doc, verify
   accented words, combining marks, language changes, formatting, and undo/redo.
 - [ ] Website: desktop and 375px layout, keyboard focus, both local logos, and
-  disabled Firefox control are correct. No Safari control appears.
+  live Chrome and Firefox install links are correct. No Safari control appears.
 
 ### Automated versus manual coverage
 
@@ -107,8 +106,8 @@ Verified on macOS with Node 24.20.0 and npm 11.19.0:
   Chrome's actual toolbar popup was visually inspected at 288px wide. Firefox
   BiDi cannot synthesize keyboard input in the privileged popup; native keyboard
   operation remains part of the manual toolbar check.
-- Website verified at 1024px and 375px: both local logos, Chrome link, disabled
-  Firefox control, keyboard focus, and no horizontal overflow.
+- Website verified at 1024px and 375px: both local logos, the Chrome link,
+  the then-disabled Firefox control, keyboard focus, and no horizontal overflow.
 - Development screenshots are in `dist/release-media/`; package checksums are
   in `dist/SHA256SUMS`. [GitHub CI](https://github.com/yz3440/typoly/actions/runs/35478146483)
   passed for the v2.1.0 release commit `4966106`.
@@ -178,13 +177,11 @@ text and its adjacent `assets/` folder for store uploads.
 Publish the Chrome ZIP to the existing listing after regression checks:
 <https://chromewebstore.google.com/detail/typoly/nnnmffmjeijfaklckaaalljcafllecaj>.
 
-Firefox public listing URL: **pending Mozilla approval**.
+Firefox public listing URL:
+<https://addons.mozilla.org/en-US/firefox/addon/typoly/>.
 
-Only when the Firefox listing is live and verified, replace the disabled website
-button with an anchor labeled **Install for Firefox**, preserving its logo and
-styling. Use the actual listing URL, not a guessed slug. Change the requirements
-line to **Chrome 111+ · Firefox 140+**, record that URL here and in the README,
-and update the changelog release date. Store-managed updates preserve the existing
+The website's **Install for Firefox** link uses this URL and the requirements
+line reads **Chrome 111+ · Firefox 140+**. Store-managed updates preserve the existing
 settings through the schema 4 migration, keeping English selected and preserving
 existing intensity values and exclusions. No account synchronization or telemetry
 is introduced.

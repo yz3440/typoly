@@ -7,7 +7,7 @@ Review notes: [REVIEWER.md](../../REVIEWER.md).
 Fields below use the supplied Firefox submission screenshots and the approved
 summary and description. The screenshot's description was blank; the text here
 is prepared for the next update. Editing this file does not update the live listing.
-Public listing availability and approval remain unverified.
+Live listing: <https://addons.mozilla.org/en-US/firefox/addon/typoly/>.
 
 ## Name
 

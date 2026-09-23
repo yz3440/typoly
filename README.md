@@ -74,14 +74,16 @@ complex rich-text editors. See [PRIVACY.md](PRIVACY.md) and
 ## Install locally
 
 Requires Chrome 111+ or Firefox desktop 140+, and Node.js 24 LTS.
-The Firefox build is a release candidate; its store listing is not yet live.
+
+Install from the [Chrome Web Store](https://chromewebstore.google.com/detail/typoly/nnnmffmjeijfaklckaaalljcafllecaj)
+or [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/typoly/).
 
 1. Run `npm ci` and `npm run build`.
 2. Open `chrome://extensions`, enable **Developer mode**, choose
    **Load unpacked**, and select `dist/extension/`.
 3. Reload any open Google Doc.
 
-For Firefox, run `npm run build:firefox`, open
+For a local Firefox build, run `npm run build:firefox`, open
 `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on**, and
 select `dist/firefox/manifest.json`. Reload open Google Docs. Temporary installs
 last until Firefox exits. Safari and mobile browsers are not currently supported.
